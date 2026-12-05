@@ -1,0 +1,137 @@
+{
+  "slug": "mailchimp",
+  "name": "Mailchimp",
+  "website": "https://mailchimp.com",
+  "category": "Email-only",
+  "rubric_version": "1.0.0",
+  "audited_at": "2026-12-04",
+  "verification_tier": "docs_audited",
+  "mcp": {
+    "status": "Docs-only",
+    "endpoint": null,
+    "architecture": "Marketing MCP is docs-only (0 ops); separate Mandrill add-on (~7 txn tools)",
+    "tool_count": 7,
+    "api_ops_count": 7,
+    "auth": "Public docs (Mandrill API key for separate transactional add-on)",
+    "oauth_scopes_count": null,
+    "agentic_signup": false,
+    "has_cli": false,
+    "has_llms_txt": false,
+    "openapi_urls": [],
+    "docs_urls": [
+      "https://mailchimp.com/developer/"
+    ],
+    "subtitle": "Marketing MCP is <strong>Docs-only (0 ops)</strong> · Separate Mandrill add-on (~7 txn tools)",
+    "source_label": "Audited Dec 4, 2026 against Mailchimp Developer MCP (docs-only) &amp; Mandrill Transactional MCP"
+  },
+  "summary": {
+    "takeaway": "Mailchimp's official Marketing MCP is documentation-only (0 operational account tools). The only executable MCP surface is ~7 transactional tools in the separate paid Mandrill (Mailchimp Transactional) add-on.",
+    "strengths": [
+      "Official docs search MCP for developer documentation",
+      "Separate Mandrill transactional add-on exposes ~7 basic transactional send tools"
+    ],
+    "gaps": [
+      "Zero operational Marketing MCP tools — agents cannot manage audiences, segments, templates, campaigns, journeys, or reports",
+      "No hosted OAuth operational MCP server for core Mailchimp accounts",
+      "Transactional tools require a separate paid Mandrill add-on"
+    ]
+  },
+  "workflows": [
+    {
+      "id": 1,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 audience/contact account ops (Marketing MCP is docs-only)",
+      "receipt": "Mailchimp's official Marketing MCP only searches documentation and exposes zero account profile operations.",
+      "source_url": "https://mailchimp.com/developer/"
+    },
+    {
+      "id": 2,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 segment or audience tools in official MCP",
+      "receipt": "No audience or segment CRUD tools exist in Mailchimp's official MCP.",
+      "source_url": "https://mailchimp.com/developer/"
+    },
+    {
+      "id": 3,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 template authoring tools in official Marketing MCP",
+      "receipt": "Templates cannot be created or edited via Mailchimp's official Marketing MCP.",
+      "source_url": "https://mailchimp.com/developer/"
+    },
+    {
+      "id": 4,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 campaign creation or editing tools in official MCP",
+      "receipt": "Campaign operations are not exposed in Mailchimp's official MCP.",
+      "source_url": "https://mailchimp.com/developer/"
+    },
+    {
+      "id": 5,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 campaign send or schedule tools in official MCP",
+      "receipt": "Cannot schedule or send marketing campaigns via official MCP.",
+      "source_url": "https://mailchimp.com/developer/"
+    },
+    {
+      "id": 6,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 Customer Journey builder tools in official MCP",
+      "receipt": "Customer Journeys cannot be built or edited via official MCP.",
+      "source_url": "https://mailchimp.com/developer/"
+    },
+    {
+      "id": 7,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 journey activation tools in official MCP",
+      "receipt": "Cannot publish or activate Customer Journeys via MCP.",
+      "source_url": "https://mailchimp.com/developer/"
+    },
+    {
+      "id": 8,
+      "score": 0.5,
+      "gap_type": "auth_split",
+      "note": "~7 transactional tools via separate paid Mandrill add-on only",
+      "receipt": "Transactional email tools exist only through the separate Mailchimp Transactional (Mandrill) add-on MCP.",
+      "source_url": "https://mailchimp.com/developer/"
+    },
+    {
+      "id": 9,
+      "score": 0.0,
+      "gap_type": "product_gap",
+      "note": "No native CDP or Reverse ETL pipeline management",
+      "receipt": "No warehouse Reverse ETL or CDP pipeline tools.",
+      "source_url": "https://mailchimp.com/developer/"
+    },
+    {
+      "id": 10,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 campaign analytics tools in official Marketing MCP",
+      "receipt": "No account reporting or campaign analytics tools in Mailchimp's docs-only Marketing MCP.",
+      "source_url": "https://mailchimp.com/developer/"
+    },
+    {
+      "id": 11,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 domain, webhook, or workspace configuration tools",
+      "receipt": "Workspace, domain, and webhook setup are not exposed via MCP.",
+      "source_url": "https://mailchimp.com/developer/"
+    },
+    {
+      "id": 12,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "No operational OAuth RBAC, dry-run, or audit guardrails",
+      "receipt": "No operational Marketing MCP server exists to provide OAuth scopes, dry-run, or agent audit logs.",
+      "source_url": "https://mailchimp.com/developer/"
+    }
+  ]
+}

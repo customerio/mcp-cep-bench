@@ -1,0 +1,138 @@
+{
+  "slug": "activecampaign",
+  "name": "ActiveCampaign",
+  "website": "https://www.activecampaign.com",
+  "category": "Marketing Automation",
+  "rubric_version": "1.0.0",
+  "audited_at": "2026-12-04",
+  "verification_tier": "docs_audited",
+  "mcp": {
+    "status": "GA Hosted",
+    "endpoint": null,
+    "architecture": "396 static tools (90 core + 306 v3 API wrappers)",
+    "tool_count": 396,
+    "api_ops_count": 396,
+    "auth": "Hosted OAuth 2.0 (requires AC branding enabled on some tiers)",
+    "oauth_scopes_count": null,
+    "agentic_signup": false,
+    "has_cli": false,
+    "has_llms_txt": false,
+    "openapi_urls": [],
+    "docs_urls": [
+      "https://developers.activecampaign.com/"
+    ],
+    "subtitle": "GA Hosted MCP · <strong>396 static tools</strong> (90 core + 306 v3 API) · Hosted OAuth",
+    "source_label": "Audited Dec 4, 2026 against ActiveCampaign GA Hosted MCP tool catalog (396 tools)"
+  },
+  "summary": {
+    "takeaway": "Broad SMB/mid-market v3 API coverage (396 static tools) covering contacts, segments, campaigns, sends, and reporting. Tradeoffs: massive static tool context bloat, partial automation builder/publish coverage, no native transactional email (Postmark is separate), and no CDP/Reverse ETL.",
+    "strengths": [
+      "Wide GA hosted OAuth coverage across contacts, tags, segments, templates, campaigns, and campaign sends",
+      "Strong reporting & engagement analytics exposed through v3 API tools",
+      "Zero-install hosted OAuth endpoint"
+    ],
+    "gaps": [
+      "396 static tool definitions consume massive context window budget compared to Code-Mode or toolset-filtered MCPs",
+      "Automation workflow authoring & activation remain partial; transactional email lives in separate Postmark product",
+      "No native CDP/Reverse ETL, no workspace/webhook admin config, and no native dry-run mode"
+    ]
+  },
+  "workflows": [
+    {
+      "id": 1,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Full contact CRUD, custom fields, tags &amp; list subscriptions via v3 API",
+      "receipt": "Hosted MCP wraps ActiveCampaign v3 Contacts, Fields, and Tags endpoints for full profile management.",
+      "source_url": "https://developers.activecampaign.com/"
+    },
+    {
+      "id": 2,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Full lists, tags &amp; dynamic segment creation and management",
+      "receipt": "Exposes segment and list management operations across the 396-tool catalog.",
+      "source_url": "https://developers.activecampaign.com/"
+    },
+    {
+      "id": 3,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Email &amp; SMS message template authoring and campaign content tools",
+      "receipt": "Message and template CRUD tools cover marketing email and SMS templates.",
+      "source_url": "https://developers.activecampaign.com/"
+    },
+    {
+      "id": 4,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Full one-time campaign creation, targeting &amp; editing",
+      "receipt": "Core and v3 campaign tools support creating, targeting, and updating one-time broadcasts.",
+      "source_url": "https://developers.activecampaign.com/"
+    },
+    {
+      "id": 5,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Schedule and trigger live campaign sends via hosted MCP",
+      "receipt": "Hosted MCP exposes campaign scheduling and live send triggers.",
+      "source_url": "https://developers.activecampaign.com/"
+    },
+    {
+      "id": 6,
+      "score": 0.5,
+      "gap_type": "mcp_gap",
+      "note": "Automation enrollment &amp; inspection; full visual graph authoring limited",
+      "receipt": "Supports listing automations and adding/removing contacts, but full multi-step canvas graph mutation is incomplete in v3 API.",
+      "source_url": "https://developers.activecampaign.com/"
+    },
+    {
+      "id": 7,
+      "score": 0.5,
+      "gap_type": "mcp_gap",
+      "note": "Limited automation activation controls compared to UI canvas",
+      "receipt": "Partial lifecycle management on existing automations; full draft-to-live publish flows remain UI-centric.",
+      "source_url": "https://developers.activecampaign.com/"
+    },
+    {
+      "id": 8,
+      "score": 0.0,
+      "gap_type": "product_gap",
+      "note": "No native transactional email in ActiveCampaign MCP (Postmark is separate)",
+      "receipt": "Transactional sending is handled by ActiveCampaign's separate Postmark product rather than ActiveCampaign's MCP.",
+      "source_url": "https://developers.activecampaign.com/"
+    },
+    {
+      "id": 9,
+      "score": 0.0,
+      "gap_type": "product_gap",
+      "note": "No native CDP, warehouse syncs, or Reverse ETL pipelines",
+      "receipt": "ActiveCampaign does not provide native warehouse Reverse ETL or CDP pipeline orchestration via MCP.",
+      "source_url": "https://developers.activecampaign.com/"
+    },
+    {
+      "id": 10,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Campaign performance, opens, clicks, bounces &amp; link analytics",
+      "receipt": "v3 campaign reporting endpoints provide detailed engagement and delivery statistics.",
+      "source_url": "https://developers.activecampaign.com/"
+    },
+    {
+      "id": 11,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "Domain, channel &amp; core workspace configuration stay in the web UI",
+      "receipt": "Sending domain verification, channel setup, and workspace admin configuration are not exposed end-to-end in MCP.",
+      "source_url": "https://developers.activecampaign.com/"
+    },
+    {
+      "id": 12,
+      "score": 0.5,
+      "gap_type": "mcp_gap",
+      "note": "Hosted OAuth, but 396 static tools lack native dry-run &amp; granular send gates",
+      "receipt": "Hosted OAuth auth without native dry-run execution, verb-split send approval gates, or server-side toolset scoping.",
+      "source_url": "https://developers.activecampaign.com/"
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "slug": "loops",
+  "name": "Loops.so",
+  "website": "https://loops.so",
+  "category": "Email-only",
+  "rubric_version": "1.0.0",
+  "audited_at": "2026-12-05",
+  "verification_tier": "openapi_verified",
+  "mcp": {
+    "status": "GA Hosted",
+    "endpoint": "https://mcp.loops.so",
+    "architecture": "Progressive OpenAPI meta-tools (separate read & write tools)",
+    "tool_count": 5,
+    "api_ops_count": 83,
+    "auth": "OAuth 2.0 PKCE + CIMD (single 'mcp' scope)",
+    "oauth_scopes_count": 1,
+    "agentic_signup": false,
+    "has_cli": true,
+    "has_llms_txt": true,
+    "openapi_urls": [
+      "https://app.loops.so/openapi.json"
+    ],
+    "docs_urls": [
+      "https://loops.so/agents/mcp",
+      "https://loops.so/docs/mcp-server.md",
+      "https://github.com/Loops-so/skills"
+    ],
+    "subtitle": "Hosted OpenAPI MCP (<code>mcp.loops.so</code>) · <strong>83 OpenAPI ops</strong> (v1.25.3) · Email-only · OAuth CIMD + CLI + <code>llms.txt</code>",
+    "source_label": "Audited Dec 5, 2026 against <code>app.loops.so/openapi.json</code> (v1.25.3 · 55 paths, 83 ops) &amp; <code>loops.so/agents/mcp</code>"
+  },
+  "summary": {
+    "takeaway": "Crisp progressive OpenAPI MCP with separate read/write tools, prompt-injection tagging, LMX authoring, and real workflow-node branching. Main limits: email-only, cannot start/pause workflows or trigger live campaign sends from API (dashboard required), single broad OAuth scope, and no domain/webhook/CDP APIs.",
+    "strengths": [
+      "Thoughtful agent craft: separate read vs. write tool, prompt-injection data tagging, expectedRevisionId optimistic locking, dryRun: true on workflow deletes, Guardian checks, and official agent skills repo",
+      "Real email workflow-node graph CRUD (add-branch, reroute, experiments, timers) plus LMX semantic email markup, themes, components, and custom footers",
+      "Strong transactional email lifecycle (CRUD, draft, publish, render, preview, send, metrics)"
+    ],
+    "gaps": [
+      "Intentionally email-only (no SMS, push, in-app, or Slack channels)",
+      "Cannot start/pause workflows or fire live campaign sends via API/MCP (drafts + scheduling config + previews only; dashboard action required)",
+      "Single broad 'mcp' OAuth scope, no staging env or audit log API, and no sending domain, webhook, or CDP/rETL endpoints"
+    ]
+  },
+  "workflows": [
+    {
+      "id": 1,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Full <code>/v1/contacts/*</code> CRUD, custom properties, suppression &amp; <code>/events/send</code>",
+      "receipt": "OpenAPI v1.25.3 exposes contacts create/update/find/delete, custom properties, suppression status/removal, and POST /v1/events/send.",
+      "source_url": "https://app.loops.so/openapi.json"
+    },
+    {
+      "id": 2,
+      "score": 0.5,
+      "gap_type": "mcp_gap",
+      "note": "Segment create/list/get + inline <code>audienceFilter</code>; lists read-only",
+      "receipt": "/v1/audience-segments has GET/POST only (no update/delete); loops.so/agents/mcp confirms mailing lists cannot be created via MCP (GET /v1/lists read-only).",
+      "source_url": "https://loops.so/agents/mcp"
+    },
+    {
+      "id": 3,
+      "score": 0.5,
+      "gap_type": "product_gap",
+      "note": "Strong LMX, themes, components, footers &amp; <code>/render</code>, but email-only",
+      "receipt": "Rich email authoring (LMX, /themes, /components, /footers, /uploads, /render, /guardian), but Loops is intentionally email-only (no SMS/push/in-app).",
+      "source_url": "https://app.loops.so/openapi.json"
+    },
+    {
+      "id": 4,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Create, list, get &amp; update draft campaigns, targeting &amp; campaign groups",
+      "receipt": "Full /v1/campaigns and /v1/campaign-groups draft authoring with mailing list, segment, and inline audienceFilter targeting.",
+      "source_url": "https://app.loops.so/openapi.json"
+    },
+    {
+      "id": 5,
+      "score": 0.5,
+      "gap_type": "mcp_gap",
+      "note": "Draft <code>scheduling</code> &amp; <code>/preview</code> supported; live send requires dashboard",
+      "receipt": "POST /v1/campaigns/{id} accepts scheduling ({method: 'now'|'schedule', timestamp}) &amp; /preview sends tests, but loops-api docs confirm live launch happens in the dashboard.",
+      "source_url": "https://github.com/Loops-so/skills/blob/main/skills/loops-api/references/http-api.md"
+    },
+    {
+      "id": 6,
+      "score": 0.5,
+      "gap_type": "product_gap",
+      "note": "Real workflow-node CRUD (<code>add-branch</code>, <code>reroute</code>, experiments), email-only",
+      "receipt": "Full /v1/workflows/{id}/nodes CRUD including triggers, timers, AudienceFilter, BranchNode, ExperimentBranchNode, add-branch, and reroute — email-only.",
+      "source_url": "https://app.loops.so/openapi.json"
+    },
+    {
+      "id": 7,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "Cannot start or pause workflows via MCP/API — dashboard required",
+      "receipt": "loops.so/agents/mcp explicitly states under 'What it can't do': 'Start or pause a workflow. You do that in Loops.'",
+      "source_url": "https://loops.so/agents/mcp"
+    },
+    {
+      "id": 8,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Full CRUD, <code>/draft</code>, <code>/publish</code>, <code>/metrics</code> &amp; <code>POST /v1/transactional</code>",
+      "receipt": "Complete transactional email lifecycle including create/update, draft, publish, render, preview, metrics, and variable-driven sends.",
+      "source_url": "https://app.loops.so/openapi.json"
+    },
+    {
+      "id": 9,
+      "score": 0.0,
+      "gap_type": "product_gap",
+      "note": "No native CDP, warehouse syncs, or Reverse ETL pipeline endpoints",
+      "receipt": "No warehouse sync, CDP, or Reverse ETL API endpoints exist in OpenAPI v1.25.3 (third-party integrations are UI-configured inbound connectors).",
+      "source_url": "https://app.loops.so/openapi.json"
+    },
+    {
+      "id": 10,
+      "score": 0.5,
+      "gap_type": "mcp_gap",
+      "note": "All-time counters on campaigns, txn &amp; workflow nodes; no SQL/date ranges",
+      "receipt": "Metrics endpoints return all-time aggregate counters (sends, opens, clicks, unsubscribes, spam, bounces) with no date-range filtering, SQL, or per-recipient logs.",
+      "source_url": "https://app.loops.so/openapi.json"
+    },
+    {
+      "id": 11,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "No sending domain, webhook CRUD, or workspace config APIs",
+      "receipt": "loops.so/agents/mcp confirms MCP cannot reach sending domain settings, team members, or billing; webhooks are UI-only (1 endpoint per account).",
+      "source_url": "https://loops.so/agents/mcp"
+    },
+    {
+      "id": 12,
+      "score": 0.5,
+      "gap_type": "mcp_gap",
+      "note": "Split read/write, prompt-injection tags, <code>dryRun</code> &amp; Guardian; 1 OAuth scope",
+      "receipt": "Strong safety primitives (separate write tool, untrusted-data tagging, expectedRevisionId, dryRun: true, confirmDelete, Guardian), but /.well-known/oauth-protected-resource exposes only 1 broad 'mcp' scope with no staging env or audit log API.",
+      "source_url": "https://mcp.loops.so/.well-known/oauth-protected-resource"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+name: Request Vendor Evaluation
+description: Ask us to evaluate a Customer Engagement, Email/SMS, or Messaging platform's official MCP server.
+title: "[Vendor Request] "
+labels: ["vendor-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit a platform to evaluate against [Rubric v1.0.0](https://github.com/customerio/mcp-cep-bench/blob/main/rubric/v1.json).
+        Once a maintainer adds the `approved-to-eval` label, GitHub Actions runs deterministic MCP/OpenAPI discovery and opens a draft scorecard PR.
+  - type: input
+    id: domain
+    attributes:
+      label: Vendor Domain
+      description: Primary website domain (no protocol)
+      placeholder: resend.com
+    validations:
+      required: true
+  - type: input
+    id: mcp_url
+    attributes:
+      label: Official MCP Server URL (optional)
+      placeholder: https://mcp.example.com/mcp
+  - type: input
+    id: openapi_url
+    attributes:
+      label: OpenAPI Specification URL (optional)
+      placeholder: https://api.example.com/openapi.json
+  - type: textarea
+    id: notes
+    attributes:
+      label: Docs / Auth Notes (optional)
+      description: Links to official MCP docs, OAuth metadata, or agent skills repo.

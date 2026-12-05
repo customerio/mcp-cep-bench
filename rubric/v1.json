@@ -1,0 +1,196 @@
+{
+  "version": "1.0.0",
+  "published_at": "2026-12-05",
+  "title": "MCP Readiness Benchmark for Customer Engagement & Messaging Platforms",
+  "description": "Evaluates what percentage of 12 core lifecycle marketing & messaging workflows an AI agent can execute end-to-end through a vendor's official MCP server.",
+  "scoring": {
+    "full": {
+      "value": 1.0,
+      "symbol": "✓",
+      "label": "Full",
+      "definition": "End-to-end execution via the vendor's official GA hosted MCP server (or documented official MCP surface) with production-ready CRUD/action coverage."
+    },
+    "partial": {
+      "value": 0.5,
+      "symbol": "◐",
+      "label": "Partial",
+      "definition": "Meaningful but incomplete support: read-only, draft-only without launch, single-channel on a multi-channel rubric item, split across a separate local toolkit/API, or beta/preview only."
+    },
+    "none": {
+      "value": 0.0,
+      "symbol": "–",
+      "label": "None",
+      "definition": "Not exposed in the official MCP server (or no operational MCP server exists — e.g., docs-only MCP)."
+    }
+  },
+  "gap_types": {
+    "none": "Fully supported via official MCP.",
+    "mcp_gap": "Capability exists in the vendor's product UI or REST API, but is not exposed (or only partially exposed) in the official MCP server.",
+    "product_gap": "Capability does not exist natively in the vendor's product (e.g., an intentionally email-only vendor lacking SMS/push, or no native CDP/Reverse ETL).",
+    "auth_split": "Capability exists in a separate API/local toolkit or requires manual dashboard steps outside the hosted MCP server.",
+    "beta_or_limited": "Available only in local beta, trial, read-only mode, or with severe operational caveats."
+  },
+  "verification_tiers": {
+    "openapi_verified": "Audited directly against the vendor's live OpenAPI specification, MCP server card / OAuth discovery metadata, and official docs.",
+    "docs_audited": "Audited against the vendor's official MCP tool catalog, developer documentation, and changelog (no public OpenAPI spec exposed for the MCP surface).",
+    "live_verified": "All 12 workflows verified via live authenticated agent execution against a real sandbox/test workspace."
+  },
+  "workflows": [
+    {
+      "id": 1,
+      "code": "01",
+      "slug": "profiles-and-pii",
+      "title": "Customer profiles & gated PII",
+      "short_title": "Profiles & PII",
+      "messaging_core": true,
+      "criteria": {
+        "full": "Read, create, update, delete/suppress customer profiles and custom attributes/events via the primary official MCP server, with explicit PII/read-write access controls.",
+        "partial": "Read-only profile lookup, profiles split onto a separate local toolkit/runtime API, or missing suppression/property management.",
+        "none": "No customer profile operations exposed in MCP."
+      }
+    },
+    {
+      "id": 2,
+      "code": "02",
+      "slug": "segments-and-audiences",
+      "title": "Dynamic segments & audiences",
+      "short_title": "Segments",
+      "messaging_core": true,
+      "criteria": {
+        "full": "Full CRUD on dynamic segments/audiences (including filter expressions and membership inspection/preview) via official MCP.",
+        "partial": "Read-only or create-only segments, missing update/delete, or read-only lists.",
+        "none": "No segment or audience tools in MCP."
+      }
+    },
+    {
+      "id": 3,
+      "code": "03",
+      "slug": "multichannel-templates",
+      "title": "Multi-channel templates & content",
+      "short_title": "Templates",
+      "messaging_core": true,
+      "criteria": {
+        "full": "Create, edit, render/preview, and manage templates/content across 3+ channels (e.g., email + SMS + push/in-app/Slack) via official MCP.",
+        "partial": "Strong template CRUD limited to 1–2 channels (e.g., email-only or email+SMS only), or read-only content access.",
+        "none": "No template or content authoring tools in MCP."
+      }
+    },
+    {
+      "id": 4,
+      "code": "04",
+      "slug": "broadcasts-and-campaigns",
+      "title": "One-time broadcasts & campaigns",
+      "short_title": "Campaigns",
+      "messaging_core": true,
+      "criteria": {
+        "full": "Create, inspect, configure targeting, and edit one-time broadcasts/campaigns via official MCP.",
+        "partial": "Read-only campaign inspection, metadata-only edits, or limited beta tooling.",
+        "none": "No broadcast or campaign management in MCP."
+      }
+    },
+    {
+      "id": 5,
+      "code": "05",
+      "slug": "send-schedule-campaigns",
+      "title": "Send / schedule live campaigns safely",
+      "short_title": "Send Campaigns",
+      "messaging_core": true,
+      "criteria": {
+        "full": "Trigger, schedule, reschedule, pause, or cancel live campaign sends end-to-end via official MCP with preflight validation or send-gated permissions.",
+        "partial": "Can configure draft scheduling or send test previews, or trigger sends only via beta/limited flows without full schedule/cancel safety controls.",
+        "none": "No campaign send or schedule capability in MCP."
+      }
+    },
+    {
+      "id": 6,
+      "code": "06",
+      "slug": "build-multi-step-journeys",
+      "title": "Build & edit multi-step journeys",
+      "short_title": "Build Journeys",
+      "messaging_core": true,
+      "criteria": {
+        "full": "Create and mutate multi-step automation graphs (triggers, delays, conditional branches, multi-channel/webhook actions) via official MCP.",
+        "partial": "Single-channel workflow node editing, partial/beta builder endpoints, or read-only journey inspection.",
+        "none": "Cannot create or edit multi-step journeys via MCP."
+      }
+    },
+    {
+      "id": 7,
+      "code": "07",
+      "slug": "publish-activate-journeys",
+      "title": "Publish / activate live journeys",
+      "short_title": "Publish Journeys",
+      "messaging_core": true,
+      "criteria": {
+        "full": "Publish, activate, pause, resume, or promote multi-step journeys live via official MCP.",
+        "partial": "Partial activation (e.g., pause/resume only, or beta/local-only activation without full lifecycle).",
+        "none": "Journeys must be published or activated manually in the web UI."
+      }
+    },
+    {
+      "id": 8,
+      "code": "08",
+      "slug": "transactional-messaging",
+      "title": "Transactional messaging",
+      "short_title": "Transactional",
+      "messaging_core": true,
+      "criteria": {
+        "full": "Create/manage transactional templates or workflows and send transactional messages reliably (with idempotency/variables) via official MCP.",
+        "partial": "Separate add-on MCP (e.g., Mandrill), beta-only transactional send, or read-only transactional config.",
+        "none": "No transactional messaging operations in MCP."
+      }
+    },
+    {
+      "id": 9,
+      "code": "09",
+      "slug": "data-pipelines-reverse-etl",
+      "title": "Data pipelines & Reverse ETL",
+      "short_title": "Pipelines / rETL",
+      "messaging_core": false,
+      "criteria": {
+        "full": "Manage native bidirectional data pipelines (inbound sources/warehouse syncs AND outbound CDP destinations/Reverse ETL) via official MCP.",
+        "partial": "Inbound warehouse syncs/sources only (no outbound CDP destinations), or read-only pipeline inspection.",
+        "none": "No native CDP, warehouse sync, or Reverse ETL pipeline management in MCP."
+      }
+    },
+    {
+      "id": 10,
+      "code": "10",
+      "slug": "campaign-delivery-analytics",
+      "title": "Campaign & delivery analytics",
+      "short_title": "Analytics",
+      "messaging_core": true,
+      "criteria": {
+        "full": "Rich campaign, journey, and delivery analytics (time-series/segmented reporting, conversion/attribution metrics, or delivery event queries) via official MCP.",
+        "partial": "Basic aggregate counters only (all-time totals or rolling summary stats), single tracking tool, or logs split onto a separate API.",
+        "none": "No analytics or delivery reporting tools in MCP."
+      }
+    },
+    {
+      "id": 11,
+      "code": "11",
+      "slug": "workspace-channel-config",
+      "title": "Workspace, channel & webhook config",
+      "short_title": "Workspace Config",
+      "messaging_core": false,
+      "criteria": {
+        "full": "Configure domains/senders, channels, environments, webhooks, or workspace settings via official MCP.",
+        "partial": "Read-only config inspection or partial settings without webhooks/domains/channels.",
+        "none": "No workspace, sending domain, channel, or webhook configuration in MCP."
+      }
+    },
+    {
+      "id": 12,
+      "code": "12",
+      "slug": "enterprise-guardrails-dry-run",
+      "title": "Enterprise guardrails & dry-run",
+      "short_title": "Guardrails",
+      "messaging_core": true,
+      "criteria": {
+        "full": "Granular OAuth/RBAC scopes separating reads from writes/sends, native dry-run/validation/simulation, AND audit/activity logs in a unified hosted MCP server.",
+        "partial": "Some guardrails present (e.g., OAuth PKCE, read-only toggle, verb-split tools, or validation checks), but missing granular scopes, native dry-run, audit logs, or unified auth.",
+        "none": "No meaningful agent guardrails or no operational MCP server."
+      }
+    }
+  ]
+}

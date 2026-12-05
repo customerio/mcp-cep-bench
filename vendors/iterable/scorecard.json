@@ -1,0 +1,137 @@
+{
+  "slug": "iterable",
+  "name": "Iterable",
+  "website": "https://iterable.com",
+  "category": "Full CEP",
+  "rubric_version": "1.0.0",
+  "audited_at": "2026-12-04",
+  "verification_tier": "docs_audited",
+  "mcp": {
+    "status": "Beta / Local",
+    "endpoint": null,
+    "architecture": "~100–116 local beta tools (hosted MCP in trial)",
+    "tool_count": 116,
+    "api_ops_count": 116,
+    "auth": "Static API key (local beta); hosted OAuth still in trial",
+    "oauth_scopes_count": null,
+    "agentic_signup": false,
+    "has_cli": false,
+    "has_llms_txt": false,
+    "openapi_urls": [],
+    "docs_urls": [
+      "https://support.iterable.com/"
+    ],
+    "subtitle": "Local Beta MCP (Hosted in Trial) · <strong>~100–116 tools</strong> · Static API Key",
+    "source_label": "Audited Dec 4, 2026 against Iterable local beta MCP server (~100–116 tools; hosted trial)"
+  },
+  "summary": {
+    "takeaway": "Wide surface ambition (~100–116 tools touching profiles, lists, templates, campaigns, journeys, transactional sends, and analytics), but currently capped at Partial across the board because it ships primarily as a local API-key beta while hosted OAuth remains in trial.",
+    "strengths": [
+      "Broad functional ambition spanning profiles, lists, templates, campaigns, journeys, and transactional endpoints",
+      "Covers multi-channel marketing concepts natively"
+    ],
+    "gaps": [
+      "Not yet GA hosted OAuth — primary operational server is a local beta requiring static API keys",
+      "No native CDP/Reverse ETL pipelines and no workspace/domain/webhook configuration",
+      "Lacks enterprise OAuth RBAC, native dry-run, and context-efficient progressive discovery"
+    ]
+  },
+  "workflows": [
+    {
+      "id": 1,
+      "score": 0.5,
+      "gap_type": "beta_or_limited",
+      "note": "User profile &amp; event tools available in local API-key beta (hosted trial)",
+      "receipt": "Profile lookup/update tools ship in local beta MCP rather than GA hosted OAuth.",
+      "source_url": "https://support.iterable.com/"
+    },
+    {
+      "id": 2,
+      "score": 0.5,
+      "gap_type": "beta_or_limited",
+      "note": "List &amp; subscription management in local beta MCP",
+      "receipt": "Static list and audience tools available in local beta; dynamic segment authoring limited.",
+      "source_url": "https://support.iterable.com/"
+    },
+    {
+      "id": 3,
+      "score": 0.5,
+      "gap_type": "beta_or_limited",
+      "note": "Multi-channel template tools in local beta MCP",
+      "receipt": "Email, SMS, push, and in-app template endpoints wrapped in local API-key beta.",
+      "source_url": "https://support.iterable.com/"
+    },
+    {
+      "id": 4,
+      "score": 0.5,
+      "gap_type": "beta_or_limited",
+      "note": "Campaign creation &amp; management tools in local beta",
+      "receipt": "Campaign CRUD tools exposed in local beta server.",
+      "source_url": "https://support.iterable.com/"
+    },
+    {
+      "id": 5,
+      "score": 0.5,
+      "gap_type": "beta_or_limited",
+      "note": "Campaign trigger &amp; schedule tools in local beta without GA guardrails",
+      "receipt": "Campaign trigger endpoints exist in local beta without GA hosted OAuth send gating.",
+      "source_url": "https://support.iterable.com/"
+    },
+    {
+      "id": 6,
+      "score": 0.5,
+      "gap_type": "beta_or_limited",
+      "note": "Journey inspection &amp; partial workflow tools in local beta",
+      "receipt": "Journey listing/triggering exposed in local beta; full canvas editing remains UI-bound.",
+      "source_url": "https://support.iterable.com/"
+    },
+    {
+      "id": 7,
+      "score": 0.5,
+      "gap_type": "beta_or_limited",
+      "note": "Limited journey trigger/lifecycle actions in local beta",
+      "receipt": "Beta-stage journey lifecycle controls without GA hosted activation workflow.",
+      "source_url": "https://support.iterable.com/"
+    },
+    {
+      "id": 8,
+      "score": 0.5,
+      "gap_type": "beta_or_limited",
+      "note": "Transactional email/SMS target APIs in local beta",
+      "receipt": "Iterable transactional send endpoints wrapped in local beta MCP.",
+      "source_url": "https://support.iterable.com/"
+    },
+    {
+      "id": 9,
+      "score": 0.0,
+      "gap_type": "product_gap",
+      "note": "No native CDP or Reverse ETL pipeline management",
+      "receipt": "Iterable does not expose native warehouse Reverse ETL pipelines in MCP.",
+      "source_url": "https://support.iterable.com/"
+    },
+    {
+      "id": 10,
+      "score": 0.5,
+      "gap_type": "beta_or_limited",
+      "note": "Campaign metrics &amp; export endpoints in local beta",
+      "receipt": "Campaign metrics tools available in local API-key beta.",
+      "source_url": "https://support.iterable.com/"
+    },
+    {
+      "id": 11,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "No sending domain, channel, or webhook configuration in MCP",
+      "receipt": "Project settings, sending domains, and webhooks remain in the Iterable dashboard.",
+      "source_url": "https://support.iterable.com/"
+    },
+    {
+      "id": 12,
+      "score": 0.5,
+      "gap_type": "beta_or_limited",
+      "note": "API-key local beta &amp; hosted trial; lacks GA OAuth RBAC &amp; dry-run",
+      "receipt": "Local API key setup lacks GA hosted OAuth DCR, granular per-tool send scopes, and native dry-run.",
+      "source_url": "https://support.iterable.com/"
+    }
+  ]
+}

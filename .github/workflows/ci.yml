@@ -1,0 +1,31 @@
+name: Validate & Build Site
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate all vendor scorecards
+        run: npm run validate
+      - name: Regenerate SVG badges
+        run: node scripts/render-cards.mjs --badges-only
+      - name: Build static site
+        run: npm run build:site
+      - name: Upload site artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-dist
+          path: site/dist/

@@ -1,0 +1,136 @@
+{
+  "slug": "sendgrid",
+  "name": "SendGrid (Twilio)",
+  "website": "https://sendgrid.com",
+  "category": "Email API",
+  "rubric_version": "1.0.0",
+  "audited_at": "2026-12-04",
+  "verification_tier": "docs_audited",
+  "mcp": {
+    "status": "Docs-only",
+    "endpoint": null,
+    "architecture": "Public beta docs-only MCP (2 read-only documentation search tools)",
+    "tool_count": 2,
+    "api_ops_count": 0,
+    "auth": "None (public documentation search only)",
+    "oauth_scopes_count": null,
+    "agentic_signup": false,
+    "has_cli": false,
+    "has_llms_txt": false,
+    "openapi_urls": [],
+    "docs_urls": [
+      "https://www.twilio.com/docs/sendgrid"
+    ],
+    "subtitle": "Public Beta Docs-Only MCP · <strong>0 account ops</strong> (2 read-only doc search tools)",
+    "source_label": "Audited Dec 4, 2026 against Twilio SendGrid public beta Docs MCP (0 operational account tools)"
+  },
+  "summary": {
+    "takeaway": "Despite SendGrid's mature REST API for transactional and marketing email, its official MCP server is currently a public-beta documentation reader (2 read-only doc search tools, 0 live account operations). Every workflow requires falling back to custom REST/SDK code.",
+    "strengths": [
+      "Official read-only docs search MCP helps coding agents look up SendGrid REST API docs",
+      "Underlying SendGrid v3 REST API is mature and widely documented"
+    ],
+    "gaps": [
+      "Zero operational MCP tools — agents cannot inspect accounts, manage contacts, build templates, or send emails via official MCP",
+      "No hosted OAuth MCP server or agent guardrails"
+    ]
+  },
+  "workflows": [
+    {
+      "id": 1,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 account contact/profile tools (official MCP is docs-only)",
+      "receipt": "Official SendGrid MCP exposes only 2 read-only documentation tools and zero account operations.",
+      "source_url": "https://www.twilio.com/docs/sendgrid"
+    },
+    {
+      "id": 2,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 segment or list tools in official MCP",
+      "receipt": "No Marketing Campaigns list/segment tools exist in SendGrid's docs-only MCP.",
+      "source_url": "https://www.twilio.com/docs/sendgrid"
+    },
+    {
+      "id": 3,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 dynamic template authoring tools in official MCP",
+      "receipt": "Dynamic Templates are not exposed in SendGrid's official MCP.",
+      "source_url": "https://www.twilio.com/docs/sendgrid"
+    },
+    {
+      "id": 4,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 Single Send / campaign authoring tools in official MCP",
+      "receipt": "Single Sends are not exposed in SendGrid's official MCP.",
+      "source_url": "https://www.twilio.com/docs/sendgrid"
+    },
+    {
+      "id": 5,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 live campaign send or schedule tools in official MCP",
+      "receipt": "Cannot trigger or schedule sends via SendGrid's docs-only MCP.",
+      "source_url": "https://www.twilio.com/docs/sendgrid"
+    },
+    {
+      "id": 6,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 automation/journey tools in official MCP",
+      "receipt": "Automations are not exposed in SendGrid's official MCP.",
+      "source_url": "https://www.twilio.com/docs/sendgrid"
+    },
+    {
+      "id": 7,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 automation activation tools in official MCP",
+      "receipt": "Cannot activate automations via SendGrid's official MCP.",
+      "source_url": "https://www.twilio.com/docs/sendgrid"
+    },
+    {
+      "id": 8,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 transactional mail-send tools in official MCP (REST API only)",
+      "receipt": "Even SendGrid's core v3/mail/send endpoint is not exposed in the official docs-only MCP.",
+      "source_url": "https://www.twilio.com/docs/sendgrid"
+    },
+    {
+      "id": 9,
+      "score": 0.0,
+      "gap_type": "product_gap",
+      "note": "No native CDP or Reverse ETL pipeline management (Segment is separate)",
+      "receipt": "SendGrid does not provide native Reverse ETL pipelines in MCP.",
+      "source_url": "https://www.twilio.com/docs/sendgrid"
+    },
+    {
+      "id": 10,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 delivery stats or email activity tools in official MCP",
+      "receipt": "Email Activity and Stats APIs are not exposed in SendGrid's docs-only MCP.",
+      "source_url": "https://www.twilio.com/docs/sendgrid"
+    },
+    {
+      "id": 11,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 domain auth, IP pool, or Event Webhook config tools in MCP",
+      "receipt": "Domain authentication and Event Webhooks are not exposed in SendGrid's official MCP.",
+      "source_url": "https://www.twilio.com/docs/sendgrid"
+    },
+    {
+      "id": 12,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "No operational MCP server (public beta docs reader only)",
+      "receipt": "Docs-only server has no account auth, scopes, dry-run, or audit log.",
+      "source_url": "https://www.twilio.com/docs/sendgrid"
+    }
+  ]
+}

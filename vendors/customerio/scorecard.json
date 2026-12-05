@@ -1,0 +1,139 @@
+{
+  "slug": "customerio",
+  "name": "Customer.io",
+  "website": "https://customer.io",
+  "category": "Full CEP",
+  "rubric_version": "1.0.0",
+  "audited_at": "2026-12-04",
+  "verification_tier": "openapi_verified",
+  "mcp": {
+    "status": "GA Hosted",
+    "endpoint": "https://mcp.customer.io/mcp",
+    "architecture": "Code-Mode / Progressive OpenAPI (8 meta-tools)",
+    "tool_count": 8,
+    "api_ops_count": 1271,
+    "auth": "OAuth 2.1 DCR + PKCE (5 granular scopes + PII & live-edit kill-switches)",
+    "oauth_scopes_count": 5,
+    "agentic_signup": true,
+    "has_cli": true,
+    "has_llms_txt": true,
+    "openapi_urls": [
+      "https://customer.io/docs/api/"
+    ],
+    "docs_urls": [
+      "https://customer.io/docs/mcp/"
+    ],
+    "subtitle": "Hosted OpenAPI MCP (<code>mcp.customer.io/mcp</code>) · 8 tools · <strong>1,271 UI + CDP ops</strong> · OAuth DCR + CLI + Agent Signup",
+    "source_label": "Audited Dec 4, 2026 against Customer.io Journeys UI OpenAPI (1,177 ops) &amp; Pipelines CDP OpenAPI (94 ops)"
+  },
+  "summary": {
+    "takeaway": "Exposes 86.4% of the internal Journeys UI API (1,177 ops) plus Pipelines CDP (94 ops) behind 8 context-efficient OpenAPI tools, with verb-split read/write/delete, native <code>--dry-run</code>, 5-scope RBAC, and 30-second in-assistant agent signup.",
+    "strengths": [
+      "8 progressive OpenAPI tools unlock 1,271 live operations (99.4% of product permissions) without context bloat",
+      "Native verb-split read/write/delete tools, --dry-run, 5 scopes, plus admin live-edit & PII toggles",
+      "In-assistant agentic account signup (OAuth 2.1 DCR) + full cio CLI parity"
+    ],
+    "gaps": [
+      "Generic path-based OpenAPI tools can occasionally 404 when agents guess paths instead of searching first",
+      "Enterprise fleet admin client allowlist & global revoke-all still maturing"
+    ]
+  },
+  "workflows": [
+    {
+      "id": 1,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Full profiles, attributes, devices &amp; suppression CRUD with admin PII toggle",
+      "receipt": "Journeys UI OpenAPI exposes full people/attributes/devices/suppression endpoints gated by explicit PII admin toggle and read/write scopes.",
+      "source_url": "https://customer.io/docs/mcp/"
+    },
+    {
+      "id": 2,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Full dynamic &amp; manual segment CRUD, filter expressions &amp; membership",
+      "receipt": "Complete segment authoring, condition trees, previews, and membership inspection in Journeys UI OpenAPI.",
+      "source_url": "https://customer.io/docs/mcp/"
+    },
+    {
+      "id": 3,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Email, SMS, push, in-app, Slack &amp; webhook templates + Design Studio",
+      "receipt": "6-channel template authoring plus Design Studio (21/21 Parcel permissions) and snippets/layouts.",
+      "source_url": "https://customer.io/docs/mcp/"
+    },
+    {
+      "id": 4,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Full newsletter &amp; API-triggered broadcast creation, targeting &amp; editing",
+      "receipt": "Full newsletters and broadcasts CRUD across all channels via Journeys UI OpenAPI.",
+      "source_url": "https://customer.io/docs/mcp/"
+    },
+    {
+      "id": 5,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Schedule, trigger, pause &amp; cancel live sends with <code>--dry-run</code> &amp; live-edit gate",
+      "receipt": "Live send/schedule/cancel endpoints protected by verb-split write tool, --dry-run, and workspace live-edit toggle.",
+      "source_url": "https://customer.io/docs/mcp/"
+    },
+    {
+      "id": 6,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Full multi-step campaign workflow graph authoring across 6 channels",
+      "receipt": "Complete workflow trigger, delay, branch, split, and multi-channel action CRUD in Journeys UI OpenAPI.",
+      "source_url": "https://customer.io/docs/mcp/"
+    },
+    {
+      "id": 7,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Start, stop, activate &amp; edit live journeys under live-edit permission gate",
+      "receipt": "Full campaign lifecycle state transitions (start/stop/archive) exposed in hosted MCP.",
+      "source_url": "https://customer.io/docs/mcp/"
+    },
+    {
+      "id": 8,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Full transactional message templates, triggers &amp; delivery management",
+      "receipt": "Transactional template CRUD, configuration, and send/metrics management exposed in Journeys UI OpenAPI.",
+      "source_url": "https://customer.io/docs/mcp/"
+    },
+    {
+      "id": 9,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "94 Pipelines CDP ops: sources, destinations, Reverse ETL &amp; warehouse syncs",
+      "receipt": "Pipelines CDP OpenAPI (/cdp/api/openapi.json) exposes 94 ops across 66 paths for inbound sources, outbound destinations, and Reverse ETL syncs.",
+      "source_url": "https://customer.io/docs/mcp/"
+    },
+    {
+      "id": 10,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Campaign, journey, delivery, conversion &amp; SQL/reporting metrics",
+      "receipt": "Full delivery logs, campaign/broadcast/journey metrics, goal conversions, and reporting endpoints via MCP + server-side --jq filtering.",
+      "source_url": "https://customer.io/docs/mcp/"
+    },
+    {
+      "id": 11,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Sending domains, channels, webhooks, subscription topics &amp; workspace config",
+      "receipt": "Workspace settings, sending domains, reporting webhooks, subscription centers, and channel configs exposed (account billing &amp; API creds intentionally blocked).",
+      "source_url": "https://customer.io/docs/mcp/"
+    },
+    {
+      "id": 12,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "OAuth 2.1 DCR, 5 scopes, verb-split tools, <code>--dry-run</code>, PII gate &amp; audit log",
+      "receipt": "Verb-split read/write/delete MCP tools, native --dry-run, 5 RBAC scopes (162/163 permissions mapped), PII &amp; live-edit admin toggles, and full audit log.",
+      "source_url": "https://customer.io/docs/mcp/"
+    }
+  ]
+}

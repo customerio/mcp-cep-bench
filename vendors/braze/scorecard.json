@@ -1,0 +1,138 @@
+{
+  "slug": "braze",
+  "name": "Braze",
+  "website": "https://www.braze.com",
+  "category": "Full CEP",
+  "rubric_version": "1.0.0",
+  "audited_at": "2026-12-04",
+  "verification_tier": "docs_audited",
+  "mcp": {
+    "status": "GA Hosted",
+    "endpoint": null,
+    "architecture": "~42 curated tools over a subset of Braze REST API",
+    "tool_count": 42,
+    "api_ops_count": 42,
+    "auth": "Hosted OAuth 2.0 with enterprise Admin client allowlist & revoke-all",
+    "oauth_scopes_count": null,
+    "agentic_signup": false,
+    "has_cli": false,
+    "has_llms_txt": false,
+    "openapi_urls": [],
+    "docs_urls": [
+      "https://www.braze.com/docs/developer_guide/mcp_server/"
+    ],
+    "subtitle": "GA Hosted OAuth MCP · <strong>~42 curated tools</strong> · Enterprise OAuth Fleet Admin",
+    "source_label": "Audited Dec 4, 2026 against Braze GA Hosted MCP documentation (~42 tools)"
+  },
+  "summary": {
+    "takeaway": "Polished enterprise OAuth governance (redirect-URI allowlist and global token revocation) plus solid read/authoring for segments, templates, campaigns, and analytics — but intentionally narrow (~42 tools): zero customer PII/profile tools, read-only Canvases, no transactional API, and no workspace/CDP ops.",
+    "strengths": [
+      "Best-in-class enterprise OAuth fleet governance (Admin > OAuth client allowlist and global revoke-all)",
+      "Clean, curated ~42-tool footprint covering segments, templates, campaigns, and analytics",
+      "Zero-install GA hosted OAuth endpoint"
+    ],
+    "gaps": [
+      "Zero customer profile / PII tools exposed in MCP (intentionally omitted)",
+      "Canvases (multi-step journeys) are read-only — cannot build or activate Canvases via MCP",
+      "No transactional send tools, no CDP/Reverse ETL management, no domain/webhook config, and no native dry-run"
+    ]
+  },
+  "workflows": [
+    {
+      "id": 1,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 customer profile / PII tools exposed in Braze's hosted MCP",
+      "receipt": "Braze intentionally omits user profile / PII endpoints from its ~42-tool hosted MCP catalog.",
+      "source_url": "https://www.braze.com/docs/developer_guide/mcp_server/"
+    },
+    {
+      "id": 2,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Segment listing, inspection &amp; audience management tools",
+      "receipt": "Curated segment tools support audience discovery and management in Braze MCP.",
+      "source_url": "https://www.braze.com/docs/developer_guide/mcp_server/"
+    },
+    {
+      "id": 3,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Email templates, content blocks &amp; multi-channel creative assets",
+      "receipt": "Exposes email templates and Content Blocks across Braze's multi-channel messaging stack.",
+      "source_url": "https://www.braze.com/docs/developer_guide/mcp_server/"
+    },
+    {
+      "id": 4,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Campaign creation, inspection &amp; broadcast configuration",
+      "receipt": "Campaign tools cover one-time broadcast inspection and authoring.",
+      "source_url": "https://www.braze.com/docs/developer_guide/mcp_server/"
+    },
+    {
+      "id": 5,
+      "score": 0.5,
+      "gap_type": "mcp_gap",
+      "note": "Partial send/schedule triggers without native dry-run or full cancel flow",
+      "receipt": "Limited campaign send controls relative to Braze's full REST API.",
+      "source_url": "https://www.braze.com/docs/developer_guide/mcp_server/"
+    },
+    {
+      "id": 6,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "Canvases are read-only — cannot build or edit Canvas flows via MCP",
+      "receipt": "Braze MCP exposes Canvas read/summary endpoints only; Canvas step authoring remains UI-only.",
+      "source_url": "https://www.braze.com/docs/developer_guide/mcp_server/"
+    },
+    {
+      "id": 7,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "Cannot publish or activate Canvases via MCP",
+      "receipt": "No Canvas activation or publishing endpoints are exposed in Braze MCP.",
+      "source_url": "https://www.braze.com/docs/developer_guide/mcp_server/"
+    },
+    {
+      "id": 8,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "No transactional send tools exposed in hosted MCP",
+      "receipt": "Braze's transactional email API is not exposed in the ~42-tool hosted MCP server.",
+      "source_url": "https://www.braze.com/docs/developer_guide/mcp_server/"
+    },
+    {
+      "id": 9,
+      "score": 0.0,
+      "gap_type": "product_gap",
+      "note": "No native Reverse ETL / CDP destination management in MCP",
+      "receipt": "Braze Cloud Data Ingestion / Currents are not managed end-to-end via MCP.",
+      "source_url": "https://www.braze.com/docs/developer_guide/mcp_server/"
+    },
+    {
+      "id": 10,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Campaign, Canvas, segment &amp; send analytics time-series tools",
+      "receipt": "Strong read-side analytics for campaigns, Canvases, KPIs, and segment sizes.",
+      "source_url": "https://www.braze.com/docs/developer_guide/mcp_server/"
+    },
+    {
+      "id": 11,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "Workspace, channel &amp; webhook setup stays in Braze dashboard",
+      "receipt": "Channel provisioning, sending domains, and webhook configs are excluded from MCP.",
+      "source_url": "https://www.braze.com/docs/developer_guide/mcp_server/"
+    },
+    {
+      "id": 12,
+      "score": 0.5,
+      "gap_type": "mcp_gap",
+      "note": "Strong OAuth fleet admin (allowlist &amp; revoke-all), but no native dry-run",
+      "receipt": "Braze Admin > OAuth includes client redirect-URI allowlisting and global token revocation, but lacks native dry-run and full write/send gating.",
+      "source_url": "https://www.braze.com/docs/developer_guide/mcp_server/"
+    }
+  ]
+}

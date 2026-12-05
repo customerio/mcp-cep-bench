@@ -1,0 +1,141 @@
+{
+  "slug": "unitpost",
+  "name": "Unitpost.com",
+  "website": "https://unitpost.com",
+  "category": "Email + SMS",
+  "rubric_version": "1.0.0",
+  "audited_at": "2026-12-04",
+  "verification_tier": "openapi_verified",
+  "mcp": {
+    "status": "GA Hosted",
+    "endpoint": "https://mcp.unitpost.com/mcp",
+    "architecture": "1-to-1 OpenAPI tools + ?toolsets / ?readonly / ?scoped filters",
+    "tool_count": 289,
+    "api_ops_count": 289,
+    "auth": "OAuth 2.1 + PKCE + CIMD + DCR (31 granular resource:action scopes)",
+    "oauth_scopes_count": 31,
+    "agentic_signup": false,
+    "has_cli": true,
+    "has_llms_txt": true,
+    "openapi_urls": [
+      "https://www.unitpost.com/api/v1/openapi.json"
+    ],
+    "docs_urls": [
+      "https://www.unitpost.com/docs/ai/mcp",
+      "https://www.unitpost.com/.well-known/mcp/server-card.json"
+    ],
+    "subtitle": "Hosted HTTP MCP (<code>mcp.unitpost.com/mcp</code>) · <strong>289 OpenAPI ops</strong> (<code>?toolsets</code>) · OAuth 2.1 (31 scopes) + CLI",
+    "source_label": "Audited Dec 4, 2026 directly against <code>unitpost.com/api/v1/openapi.json</code> (206 paths, 289 ops)"
+  },
+  "summary": {
+    "takeaway": "Best-in-class OpenAPI-to-MCP safety craft across email &amp; SMS — 31 granular OAuth scopes, automation <code>/simulate</code> dry-runs, publish-impact previews, and <code>?toolsets=</code> filtering. Main gaps: no push/in-app channels, no CDP/Reverse ETL, no SQL attribution, and no agent self-signup.",
+    "strengths": [
+      "31 granular OAuth 2.1 scopes separating write from execute (campaigns:write vs campaigns:send, automations:write vs automations:publish, spend_caps:write)",
+      "Pre-flight safety everywhere: POST /automations/{id}/simulate, GET /automations/{id}/publish impact preview, /validate, /recipients, GET /activity (actor.via), 30-day GET /logs",
+      "Server-side ?toolsets=, ?readonly=1, and ?scoped=1 query parameters prevent context bloat across 289 ops"
+    ],
+    "gaps": [
+      "Email & SMS only — no mobile push, in-app messaging, WhatsApp, or Slack channels",
+      "Zero native CDP, warehouse syncs (Snowflake/BigQuery), or Reverse ETL pipelines",
+      "No agentic self-signup (humans must create workspace/keys) and no SQL/attribution reporting"
+    ]
+  },
+  "workflows": [
+    {
+      "id": 1,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Contacts CRUD, imports/exports, custom fields, suppressions &amp; <code>/events</code>",
+      "receipt": "15 Contact ops (CRUD, async imports/exports, set-field, activity, segments), 6 custom field ops, 4 suppression ops, SMS consent, and POST /events.",
+      "source_url": "https://www.unitpost.com/api/v1/openapi.json"
+    },
+    {
+      "id": 2,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Full <code>/segments</code> CRUD, <code>/preview</code> filter testing, member opt-in &amp; topics",
+      "receipt": "12 Segment ops including POST /segments/preview, GET /segments/{id}/preview, member management, plus 10 Email Topic &amp; 6 SMS Topic ops.",
+      "source_url": "https://www.unitpost.com/api/v1/openapi.json"
+    },
+    {
+      "id": 3,
+      "score": 0.5,
+      "gap_type": "product_gap",
+      "note": "Email + SMS templates, versions &amp; brand kits; no push, in-app or WhatsApp",
+      "receipt": "12 Email Template ops (versions/restore, /render, /test-send, TSX), 7 SMS Template ops, and 12 Brand Kit ops — limited to 2 channels (Email + SMS).",
+      "source_url": "https://www.unitpost.com/api/v1/openapi.json"
+    },
+    {
+      "id": 4,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Email (19 ops) &amp; SMS (14 ops) CRUD, <code>/recipients</code> preview &amp; quality gates",
+      "receipt": "Full /email/campaigns (19 ops) and /sms/campaigns (14 ops) CRUD, duplicate, /recipients, /validate, and quality-pause remediation.",
+      "source_url": "https://www.unitpost.com/api/v1/openapi.json"
+    },
+    {
+      "id": 5,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Email &amp; SMS <code>/send</code> (<code>scheduled_at</code>), <code>/pause</code>, <code>/cancel</code> &amp; <code>campaigns:send</code>",
+      "receipt": "POST /email/campaigns/{id}/send and /sms/campaigns/{id}/send with scheduled_at, /reschedule, /unschedule, /pause, /resume, /cancel gated by campaigns:send.",
+      "source_url": "https://www.unitpost.com/api/v1/openapi.json"
+    },
+    {
+      "id": 6,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "28 Automation ops: graph CRUD, <code>/catalog</code>, webhooks, <code>/simulate</code> &amp; retries",
+      "receipt": "28 Automation ops covering full graph authoring, /catalog, /blueprints, email+SMS+webhook blocks, POST /simulate dry-run, and run cancel/retry/skip-wait.",
+      "source_url": "https://www.unitpost.com/api/v1/openapi.json"
+    },
+    {
+      "id": 7,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "<code>GET /publish</code> impact preview + <code>POST /publish</code>, <code>/pause</code> &amp; dedicated scope",
+      "receipt": "GET /automations/{id}/publish previews mid-journey contact impact before POST /publish, /unpublish, /pause, /resume gated by automations:publish.",
+      "source_url": "https://www.unitpost.com/api/v1/openapi.json"
+    },
+    {
+      "id": 8,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Email (<code>/email</code>, <code>/batch</code>, SMTP) + SMS (177 countries, 2-way US/CA) &amp; inbound",
+      "receipt": "POST /email, /email/batch (100/call), cancel/reschedule/retry, Idempotency-Key, POST /sms (177 countries), and inbound email threads (/email/received).",
+      "source_url": "https://www.unitpost.com/api/v1/openapi.json"
+    },
+    {
+      "id": 9,
+      "score": 0.0,
+      "gap_type": "product_gap",
+      "note": "No native CDP, warehouse syncs (Snowflake/BigQuery) or Reverse ETL",
+      "receipt": "No warehouse sync, CDP source/destination, or Reverse ETL paths exist in unitpost.com/api/v1/openapi.json (only CSV/JSON imports and Svix webhooks).",
+      "source_url": "https://www.unitpost.com/api/v1/openapi.json"
+    },
+    {
+      "id": 10,
+      "score": 0.5,
+      "gap_type": "product_gap",
+      "note": "Operational &amp; per-block automation stats + goal rates; no SQL or attribution",
+      "receipt": "GET /email/stats, /email/campaigns/{id}/stats, /automations/{id}/stats (per-block funnel + goal rate), and /sms/stats; no SQL query or revenue attribution.",
+      "source_url": "https://www.unitpost.com/api/v1/openapi.json"
+    },
+    {
+      "id": 11,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Domains/DNS <code>/diagnose</code>, Svix webhooks (<code>/replay</code>), 10DLC/SMS &amp; orgs",
+      "receipt": "12 Domain/Sender ops (incl. DNS /diagnose &amp; /verify), 10 Webhook ops (replay/flush/rotate-secret), 44 SMS number/10DLC/brand ops, and 26 Org workspace ops.",
+      "source_url": "https://www.unitpost.com/api/v1/openapi.json"
+    },
+    {
+      "id": 12,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "31 OAuth scopes, <code>?readonly=1</code>, <code>/simulate</code>, <code>/activity</code>, <code>/logs</code> &amp; spend caps",
+      "receipt": "31 granular OAuth 2.1 scopes (/.well-known/oauth-protected-resource), ?readonly=1 &amp; ?scoped=1, /simulate, /activity (actor.via), 30-day /logs, and /spend-caps.",
+      "source_url": "https://www.unitpost.com/auth.md"
+    }
+  ]
+}

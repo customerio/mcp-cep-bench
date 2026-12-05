@@ -1,0 +1,31 @@
+name: Score Correction / Update
+description: Report an inaccurate or outdated score with verifiable OpenAPI, MCP tool, or documentation receipts.
+title: "[Score Correction] "
+labels: ["score-correction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every score in this benchmark is receipt-backed and open to correction.
+        Better yet, feel free to edit `vendors/<slug>/scorecard.json` directly in a PR!
+  - type: input
+    id: vendor
+    attributes:
+      label: Vendor Slug
+      placeholder: loops
+    validations:
+      required: true
+  - type: input
+    id: workflows
+    attributes:
+      label: Workflow Number(s)
+      placeholder: "05, 12"
+    validations:
+      required: true
+  - type: textarea
+    id: receipt
+    attributes:
+      label: Verifiable Receipt (Required)
+      description: Paste exact OpenAPI operation paths, MCP tool names/schemas, or direct links to official documentation showing the capability.
+    validations:
+      required: true

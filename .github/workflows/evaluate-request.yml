@@ -1,0 +1,109 @@
+name: Evaluate Requested Vendor
+
+on:
+  workflow_dispatch:
+    inputs:
+      domain:
+        description: "Vendor domain (e.g. resend.com)"
+        required: true
+      slug:
+        description: "Optional vendor slug"
+        required: false
+      mcp_url:
+        description: "Optional MCP URL"
+        required: false
+      openapi_url:
+        description: "Optional OpenAPI spec URL"
+        required: false
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  discover-and-grade:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'approved-to-eval'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Parse vendor parameters
+        id: params
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          INPUT_DOMAIN: ${{ inputs.domain }}
+          INPUT_SLUG: ${{ inputs.slug }}
+          INPUT_MCP: ${{ inputs.mcp_url }}
+          INPUT_OPENAPI: ${{ inputs.openapi_url }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const out = process.env.GITHUB_OUTPUT;
+            let domain = process.env.INPUT_DOMAIN || "";
+            let slug = process.env.INPUT_SLUG || "";
+            let mcp = process.env.INPUT_MCP || "";
+            let openapi = process.env.INPUT_OPENAPI || "";
+
+            if (process.env.EVENT_NAME === "issues") {
+              const body = process.env.ISSUE_BODY || "";
+              const extract = (heading) => {
+                const re = new RegExp("### " + heading + "\\s+([^\\n#]+)", "i");
+                const m = body.match(re);
+                const val = m ? m[1].trim() : "";
+                return val === "_No response_" ? "" : val;
+              };
+              domain = extract("Vendor Domain");
+              mcp = extract("Official MCP Server URL \\(optional\\)");
+              openapi = extract("OpenAPI Specification URL \\(optional\\)");
+            }
+
+            domain = domain.replace(/^https?:\/\//, "").replace(/\/.*$/, "").toLowerCase();
+            if (!slug) slug = domain.replace(/^www\./, "").replace(/\.[a-z]+$/, "").replace(/[^a-z0-9-]/g, "-");
+
+            fs.appendFileSync(out, `domain=${domain}\n`);
+            fs.appendFileSync(out, `slug=${slug}\n`);
+            fs.appendFileSync(out, `mcp_url=${mcp}\n`);
+            fs.appendFileSync(out, `openapi_url=${openapi}\n`);
+          '
+
+      - name: Run deterministic MCP & OpenAPI discovery
+        run: |
+          ARGS="${{ steps.params.outputs.domain }} --slug ${{ steps.params.outputs.slug }} --write"
+          if [ -n "${{ steps.params.outputs.mcp_url }}" ]; then ARGS="$ARGS --mcp-url ${{ steps.params.outputs.mcp_url }}"; fi
+          if [ -n "${{ steps.params.outputs.openapi_url }}" ]; then ARGS="$ARGS --openapi-url ${{ steps.params.outputs.openapi_url }}"; fi
+          node eval/discover.mjs $ARGS
+
+      - name: Run LLM rubric grader (if API key configured)
+        if: env.ANTHROPIC_API_KEY != '' || env.OPENAI_API_KEY != ''
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          node eval/grade.mjs ${{ steps.params.outputs.slug }}
+          npm run validate
+          node scripts/render-cards.mjs --vendor ${{ steps.params.outputs.slug }}
+
+      - name: Open draft PR with discovery & scorecard
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SLUG: ${{ steps.params.outputs.slug }}
+          DOMAIN: ${{ steps.params.outputs.domain }}
+          ISSUE_NUM: ${{ github.event.issue.number }}
+        run: |
+          BRANCH="eval/${SLUG}-$(date +%Y%m%d)"
+          git config user.name "mcp-cep-bench[bot]"
+          git config user.email "bot@customer.io"
+          git checkout -b "$BRANCH"
+          git add "vendors/${SLUG}"
+          git commit -m "eval: add discovery snapshot & draft scorecard for ${DOMAIN}"
+          git push -u origin "$BRANCH"
+          BODY="Automated MCP & OpenAPI discovery for **${DOMAIN}**."
+          if [ -n "$ISSUE_NUM" ]; then BODY="${BODY}\n\nCloses #${ISSUE_NUM}"; fi
+          gh pr create --draft --title "feat(vendor): evaluate ${DOMAIN}" --body "$(printf "$BODY")"

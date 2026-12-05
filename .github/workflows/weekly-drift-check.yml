@@ -1,0 +1,37 @@
+name: Weekly OpenAPI & MCP Drift Check
+
+on:
+  schedule:
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
+
+jobs:
+  drift-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Probe OpenAPI-verified vendors for spec changes
+        run: |
+          node -e '
+            const fs = require("fs");
+            const { execFileSync } = require("child_process");
+            const vendors = fs.readdirSync("vendors", { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name);
+            for (const slug of vendors) {
+              const sc = JSON.parse(fs.readFileSync(`vendors/${slug}/scorecard.json`, "utf8"));
+              if (sc.verification_tier !== "openapi_verified") continue;
+              const domain = new URL(sc.website).hostname;
+              console.log(`=== Checking ${sc.name} (${domain}) ===`);
+              try {
+                const args = ["eval/discover.mjs", domain, "--slug", slug];
+                if (sc.mcp.openapi_urls && sc.mcp.openapi_urls[0]) {
+                  args.push("--openapi-url", sc.mcp.openapi_urls[0]);
+                }
+                execFileSync("node", args, { stdio: "inherit" });
+              } catch (err) {
+                console.warn(`Drift check warning for ${slug}: ${err.message}`);
+              }
+            }
+          '

@@ -1,0 +1,138 @@
+{
+  "slug": "hubspot",
+  "name": "HubSpot",
+  "website": "https://www.hubspot.com",
+  "category": "CRM & Marketing",
+  "rubric_version": "1.0.0",
+  "audited_at": "2026-12-04",
+  "verification_tier": "docs_audited",
+  "mcp": {
+    "status": "GA Hosted",
+    "endpoint": null,
+    "architecture": "~32–41 curated CRM-first tools (plus beta inbound MCP)",
+    "tool_count": 41,
+    "api_ops_count": 41,
+    "auth": "Hosted OAuth 2.0",
+    "oauth_scopes_count": null,
+    "agentic_signup": false,
+    "has_cli": true,
+    "has_llms_txt": false,
+    "openapi_urls": [],
+    "docs_urls": [
+      "https://developers.hubspot.com/mcp"
+    ],
+    "subtitle": "GA Hosted OAuth MCP · <strong>~32–41 CRM-first tools</strong> · 0 Workflows · 0 Live Sends",
+    "source_label": "Audited Dec 4, 2026 against HubSpot GA Hosted MCP tool catalog (~32–41 tools)"
+  },
+  "summary": {
+    "takeaway": "Clean CRM-focused hosted OAuth MCP for contacts, companies, deals, lists, and read-side reporting — but not built for autonomous lifecycle messaging yet: zero workflow authoring/activation, zero live campaign sends, no transactional API, and no workspace/CDP config.",
+    "strengths": [
+      "Solid GA hosted OAuth CRM object management (contacts, deals, engagements, lists/segments)",
+      "Clean curated tool surface (~32–41 tools) without severe context bloat",
+      "Also experimenting with inbound MCP connectors inside HubSpot Breeze agents (beta)"
+    ],
+    "gaps": [
+      "Zero campaign send or schedule actions exposed in MCP",
+      "Zero workflow/journey authoring or activation tools",
+      "No transactional email, no CDP/Reverse ETL, and no sending domain/webhook configuration"
+    ]
+  },
+  "workflows": [
+    {
+      "id": 1,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Full CRM contact, company, deal &amp; property CRUD via hosted OAuth",
+      "receipt": "Core strength of HubSpot MCP: CRM objects, associations, notes, and contact property CRUD.",
+      "source_url": "https://developers.hubspot.com/mcp"
+    },
+    {
+      "id": 2,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "CRM lists, filters &amp; audience segmentation tools",
+      "receipt": "Exposes HubSpot list and CRM search/filter tools for audience segmentation.",
+      "source_url": "https://developers.hubspot.com/mcp"
+    },
+    {
+      "id": 3,
+      "score": 0.5,
+      "gap_type": "mcp_gap",
+      "note": "Limited marketing email/CMS content read &amp; draft tools; no push/SMS",
+      "receipt": "Partial content/CMS access without multi-channel push/in-app/SMS template authoring.",
+      "source_url": "https://developers.hubspot.com/mcp"
+    },
+    {
+      "id": 4,
+      "score": 0.5,
+      "gap_type": "mcp_gap",
+      "note": "Read &amp; basic campaign metadata; limited full email broadcast authoring",
+      "receipt": "Marketing campaign inspection and metadata tools without full end-to-end broadcast builder parity.",
+      "source_url": "https://developers.hubspot.com/mcp"
+    },
+    {
+      "id": 5,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 live campaign send or schedule tools in HubSpot MCP",
+      "receipt": "HubSpot hosted MCP does not expose live marketing email blast send or scheduling actions.",
+      "source_url": "https://developers.hubspot.com/mcp"
+    },
+    {
+      "id": 6,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "0 workflow authoring or editing tools exposed in MCP",
+      "receipt": "HubSpot Workflows cannot be created or mutated through the hosted MCP server.",
+      "source_url": "https://developers.hubspot.com/mcp"
+    },
+    {
+      "id": 7,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "Cannot publish or activate workflows via MCP",
+      "receipt": "Workflow activation remains strictly in the HubSpot UI.",
+      "source_url": "https://developers.hubspot.com/mcp"
+    },
+    {
+      "id": 8,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "No transactional email send workflow exposed in MCP",
+      "receipt": "HubSpot's Single-Send / Transactional Email add-on is not exposed in the hosted MCP server.",
+      "source_url": "https://developers.hubspot.com/mcp"
+    },
+    {
+      "id": 9,
+      "score": 0.0,
+      "gap_type": "product_gap",
+      "note": "No native Reverse ETL / warehouse CDP pipeline management",
+      "receipt": "HubSpot MCP does not manage warehouse Reverse ETL pipelines.",
+      "source_url": "https://developers.hubspot.com/mcp"
+    },
+    {
+      "id": 10,
+      "score": 0.5,
+      "gap_type": "mcp_gap",
+      "note": "CRM &amp; basic campaign summaries; limited delivery/journey telemetry",
+      "receipt": "Basic CRM and campaign read reporting without full message-level delivery logs or journey funnels.",
+      "source_url": "https://developers.hubspot.com/mcp"
+    },
+    {
+      "id": 11,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "No sending domain, channel, or webhook configuration via MCP",
+      "receipt": "Domain, email sending, and webhook settings stay in HubSpot Settings UI.",
+      "source_url": "https://developers.hubspot.com/mcp"
+    },
+    {
+      "id": 12,
+      "score": 0.5,
+      "gap_type": "mcp_gap",
+      "note": "Hosted OAuth &amp; HubSpot user permissions, but no native dry-run mode",
+      "receipt": "Inherits HubSpot OAuth permissions with read-heavy defaults, but lacks native dry-run or send-approval guardrails.",
+      "source_url": "https://developers.hubspot.com/mcp"
+    }
+  ]
+}

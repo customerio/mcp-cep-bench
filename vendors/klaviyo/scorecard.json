@@ -1,0 +1,138 @@
+{
+  "slug": "klaviyo",
+  "name": "Klaviyo",
+  "website": "https://www.klaviyo.com",
+  "category": "Full CEP",
+  "rubric_version": "1.0.0",
+  "audited_at": "2026-12-04",
+  "verification_tier": "docs_audited",
+  "mcp": {
+    "status": "GA Hosted",
+    "endpoint": null,
+    "architecture": "~309 static tools (~57% of public REST API)",
+    "tool_count": 309,
+    "api_ops_count": 309,
+    "auth": "Hosted OAuth 2.0 + local MCP option",
+    "oauth_scopes_count": null,
+    "agentic_signup": false,
+    "has_cli": false,
+    "has_llms_txt": false,
+    "openapi_urls": [],
+    "docs_urls": [
+      "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server"
+    ],
+    "subtitle": "GA Hosted + Local MCP · <strong>~309 tools</strong> (~57% of public API) · OAuth 2.0",
+    "source_label": "Audited Dec 4, 2026 against Klaviyo GA Hosted &amp; Local MCP documentation (~309 tools)"
+  },
+  "summary": {
+    "takeaway": "Strong e-commerce profiles, segments, templates, campaigns, and revenue/flow reporting via GA hosted OAuth MCP (~309 tools). Major gaps: cannot build or publish multi-step Flows via MCP, no transactional email API, no CDP/Reverse ETL, no workspace config, and heavy static tool bloat.",
+    "strengths": [
+      "Strong profile, event, segment, template, campaign, and commerce attribution analytics tools",
+      "GA hosted OAuth server plus local MCP option and inbound MCP Composer support",
+      "Covers ~57% of Klaviyo's public REST API surface"
+    ],
+    "gaps": [
+      "Multi-step Flows cannot be authored or published end-to-end through MCP",
+      "~309 static tools create heavy LLM context bloat without progressive discovery",
+      "No transactional send workflow, no Reverse ETL pipelines, no domain/webhook config, and no native dry-run"
+    ]
+  },
+  "workflows": [
+    {
+      "id": 1,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Full profiles, custom properties, events &amp; subscription status tools",
+      "receipt": "Klaviyo MCP wraps public Profiles, Events, and Bulk Import/Suppression endpoints.",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server"
+    },
+    {
+      "id": 2,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Full lists &amp; dynamic segment CRUD and membership inspection",
+      "receipt": "Exposes Lists and Segments APIs for audience authoring and lookup.",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server"
+    },
+    {
+      "id": 3,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Email, SMS &amp; push template and campaign content authoring",
+      "receipt": "Templates and campaign message content endpoints cover multi-channel e-commerce templates.",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server"
+    },
+    {
+      "id": 4,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Create, target &amp; edit one-time email and SMS campaigns",
+      "receipt": "Campaigns CRUD tools support drafting and targeting one-time blasts.",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server"
+    },
+    {
+      "id": 5,
+      "score": 0.5,
+      "gap_type": "mcp_gap",
+      "note": "Partial send/schedule tooling without full preflight dry-run safety",
+      "receipt": "Campaign send job endpoints exist with limited guardrail/preview controls compared to full send-gated MCPs.",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server"
+    },
+    {
+      "id": 6,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "Flows are read/inspect only — cannot build or edit flow graphs via MCP",
+      "receipt": "Klaviyo's public API &amp; MCP do not support full multi-step Flow canvas creation/editing.",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server"
+    },
+    {
+      "id": 7,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "Cannot publish new multi-step Flows live from MCP",
+      "receipt": "End-to-end flow authoring and publishing remain in the Klaviyo web builder.",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server"
+    },
+    {
+      "id": 8,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "No dedicated transactional messaging workflow exposed in MCP",
+      "receipt": "Transactional email status in Klaviyo requires support approval and is not exposed as a standalone MCP send workflow.",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server"
+    },
+    {
+      "id": 9,
+      "score": 0.0,
+      "gap_type": "product_gap",
+      "note": "No native Reverse ETL or bidirectional warehouse pipeline management",
+      "receipt": "Klaviyo MCP does not manage warehouse Reverse ETL syncs or outbound CDP destinations.",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server"
+    },
+    {
+      "id": 10,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Rich campaign, flow, metric &amp; revenue attribution reporting APIs",
+      "receipt": "Reporting API tools expose campaign/flow performance, metric aggregates, and e-commerce revenue attribution.",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server"
+    },
+    {
+      "id": 11,
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "Domains, channels &amp; core workspace configuration stay in dashboard",
+      "receipt": "Sending domain, channel provisioning, and workspace admin settings are not exposed in Klaviyo MCP.",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server"
+    },
+    {
+      "id": 12,
+      "score": 0.5,
+      "gap_type": "mcp_gap",
+      "note": "OAuth scopes &amp; read-only mode, but no native dry-run or toolset filtering",
+      "receipt": "Supports OAuth permissions and read-only toggle, but lacks native dry-run execution and exposes ~309 static tools.",
+      "source_url": "https://developers.klaviyo.com/en/docs/klaviyo_mcp_server"
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "slug": "salesforce-mc",
+  "name": "Salesforce Marketing Cloud",
+  "website": "https://www.salesforce.com/marketing/",
+  "category": "Full CEP",
+  "rubric_version": "1.0.0",
+  "audited_at": "2026-12-04",
+  "verification_tier": "docs_audited",
+  "mcp": {
+    "status": "GA Hosted",
+    "endpoint": null,
+    "architecture": "142 static typed tools across 11 categories (GA Jun 2026)",
+    "tool_count": 142,
+    "api_ops_count": 142,
+    "auth": "Manual Public App Installed Package (OAuth 2.0)",
+    "oauth_scopes_count": null,
+    "agentic_signup": false,
+    "has_cli": false,
+    "has_llms_txt": false,
+    "openapi_urls": [],
+    "docs_urls": [
+      "https://developer.salesforce.com/docs/marketing/marketing-cloud/overview"
+    ],
+    "subtitle": "GA Hosted MCP · <strong>142 typed tools</strong> across 11 categories · Manual Installed Package OAuth",
+    "source_label": "Audited Dec 4, 2026 against SFMC Engagement Hosted MCP tool catalog (142 tools across 11 categories)"
+  },
+  "summary": {
+    "takeaway": "Broadest enterprise martech tool surface (142 typed tools spanning Journeys, Automations, Data Extensions, Content, Contacts, Email, and SMS). Gaps: no native CDP/Reverse ETL in SFMC MCP, minimal Push (1 tool) and Tracking (1 tool), manual Installed Package OAuth setup, and prompt-based rather than native dry-run.",
+    "strengths": [
+      "Strongest enterprise CEP workflow coverage among legacy suites (36 Journey tools, 35 Automation tools, 19 Data Extension tools)",
+      "End-to-end execution across campaigns, journeys, email, SMS, and transactional messaging",
+      "Backed by enterprise SFMC permissions & business-unit scoping"
+    ],
+    "gaps": [
+      "142 static typed tools create heavy context overhead compared to progressive/Code-Mode MCP servers",
+      "Only 1 Tracking tool and 1 Push tool; no unified CDP/Reverse ETL pipelines in SFMC Engagement MCP",
+      "Manual Public App Installed Package auth setup (no self-serve OAuth DCR or agentic signup) and no native --dry-run"
+    ]
+  },
+  "workflows": [
+    {
+      "id": 1,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "11 Contacts + 19 Data Extension tools for subscriber &amp; attribute management",
+      "receipt": "SFMC Hosted MCP exposes 11 Contact tools and 19 Data Extension tools for full profile and schema management.",
+      "source_url": "https://developer.salesforce.com/docs/marketing/marketing-cloud/overview"
+    },
+    {
+      "id": 2,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Data Extensions, filtered audiences &amp; subscriber list segmentation",
+      "receipt": "19 Data Extension tools plus query/filter automation support dynamic audience segmentation.",
+      "source_url": "https://developer.salesforce.com/docs/marketing/marketing-cloud/overview"
+    },
+    {
+      "id": 3,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "13 Content Builder + Email (5), SMS (8) &amp; Push (1) content tools",
+      "receipt": "Content Builder (13 tools) plus Email (5), SMS (8), and Push (1) cover multi-channel template authoring.",
+      "source_url": "https://developer.salesforce.com/docs/marketing/marketing-cloud/overview"
+    },
+    {
+      "id": 4,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "8 Campaign tools + Email &amp; SMS broadcast authoring",
+      "receipt": "Dedicated Campaigns (8 tools), Email (5), and SMS (8) categories support one-time campaign creation and management.",
+      "source_url": "https://developer.salesforce.com/docs/marketing/marketing-cloud/overview"
+    },
+    {
+      "id": 5,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Schedule, trigger &amp; manage live Email and SMS campaign sends",
+      "receipt": "Campaign, Email, and SMS send/schedule tools execute live sends via SFMC Hosted MCP.",
+      "source_url": "https://developer.salesforce.com/docs/marketing/marketing-cloud/overview"
+    },
+    {
+      "id": 6,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "36 Journey Builder tools + 35 Automation Studio tools",
+      "receipt": "Largest enterprise journey surface: 36 Journey tools and 35 Automation tools for multi-step flow construction.",
+      "source_url": "https://developer.salesforce.com/docs/marketing/marketing-cloud/overview"
+    },
+    {
+      "id": 7,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Publish, activate, pause &amp; stop live journeys and automations",
+      "receipt": "Journey Builder and Automation Studio tools include lifecycle publish, activate, pause, and stop actions.",
+      "source_url": "https://developer.salesforce.com/docs/marketing/marketing-cloud/overview"
+    },
+    {
+      "id": 8,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Triggered &amp; transactional Email and SMS send definitions",
+      "receipt": "Email and SMS tools support transactional send definitions and triggered message delivery.",
+      "source_url": "https://developer.salesforce.com/docs/marketing/marketing-cloud/overview"
+    },
+    {
+      "id": 9,
+      "score": 0.0,
+      "gap_type": "product_gap",
+      "note": "No native Reverse ETL / CDP pipeline management (Data Cloud is separate)",
+      "receipt": "SFMC Engagement Hosted MCP does not manage warehouse Reverse ETL pipelines; Salesforce Data Cloud is a separate product.",
+      "source_url": "https://developer.salesforce.com/docs/marketing/marketing-cloud/overview"
+    },
+    {
+      "id": 10,
+      "score": 0.5,
+      "gap_type": "mcp_gap",
+      "note": "Only 1 Tracking tool exposed in the 142-tool MCP catalog",
+      "receipt": "Tracking category contains only 1 tool, limiting deep delivery, attribution, and funnel diagnostics via MCP.",
+      "source_url": "https://developer.salesforce.com/docs/marketing/marketing-cloud/overview"
+    },
+    {
+      "id": 11,
+      "score": 0.5,
+      "gap_type": "mcp_gap",
+      "note": "5 Utility tools; core domain, webhook &amp; org config remain in Setup UI",
+      "receipt": "Only 5 Utility tools; sending domains, event notification webhooks, and Installed Packages are managed in SFMC Setup.",
+      "source_url": "https://developer.salesforce.com/docs/marketing/marketing-cloud/overview"
+    },
+    {
+      "id": 12,
+      "score": 0.5,
+      "gap_type": "mcp_gap",
+      "note": "Installed Package OAuth scopes, but manual setup &amp; prompt-based dry runs",
+      "receipt": "Requires manual Public App Installed Package provisioning and relies on prompt-based rather than native server-side dry-run execution.",
+      "source_url": "https://developer.salesforce.com/docs/marketing/marketing-cloud/overview"
+    }
+  ]
+}

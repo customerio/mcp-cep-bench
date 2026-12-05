@@ -1,0 +1,141 @@
+{
+  "slug": "knock",
+  "name": "Knock.app",
+  "website": "https://knock.app",
+  "category": "Notification Infra",
+  "rubric_version": "1.0.0",
+  "audited_at": "2026-12-04",
+  "verification_tier": "openapi_verified",
+  "mcp": {
+    "status": "GA Hosted",
+    "endpoint": "https://mcp.knock.app/mcp",
+    "architecture": "Code-Mode MCP (5 MAPI tools) + local Runtime toolkit",
+    "tool_count": 5,
+    "api_ops_count": 162,
+    "auth": "OAuth 2.0 + separate MAPI / Runtime API keys",
+    "oauth_scopes_count": null,
+    "agentic_signup": true,
+    "has_cli": true,
+    "has_llms_txt": true,
+    "openapi_urls": [
+      "https://docs.knock.app/mapi/openapi.json",
+      "https://docs.knock.app/openapi.json"
+    ],
+    "docs_urls": [
+      "https://docs.knock.app/developer-tools/mcp-server"
+    ],
+    "subtitle": "Hosted Code-Mode MCP (<code>mcp.knock.app/mcp</code>) · 5 tools · <strong>162 MAPI ops</strong> (+118 Runtime) · OAuth + CLI + Headless Signup",
+    "source_label": "Audited Dec 4, 2026 directly against <code>docs.knock.app/mapi/openapi.json</code> (162 ops) &amp; <code>docs.knock.app/openapi.json</code> (118 ops)"
+  },
+  "summary": {
+    "takeaway": "Git-native control plane for multi-channel notifications with strong Code-Mode MCP craft, branches/commits, and headless account creation. Main seam: hosted MCP only wraps the Management API — user profiles, delivery logs, and runtime triggers sit on a separate Runtime API.",
+    "strengths": [
+      "5 context-efficient Code-Mode tools (search_mapi, execute_mapi_read, execute_mapi_write, start/get_knock_agent) over 162 MAPI ops",
+      "Git-style branches, commits, environment promotion, /validate endpoints, and headless account signup (/v1/headless_accounts)",
+      "True multi-channel notification breadth (email, SMS, push, in-app, Slack/Teams) + 24 inbound warehouse sync/source ops"
+    ],
+    "gaps": [
+      "Hosted MCP excludes Runtime API (118 ops): user profiles, delivery logs, and runtime triggers require a separate local @knocklabs/agent-toolkit",
+      "Inbound warehouse syncs only — no outbound CDP destinations",
+      "No SQL or marketing attribution analytics in MAPI"
+    ]
+  },
+  "workflows": [
+    {
+      "id": 1,
+      "score": 0.5,
+      "gap_type": "auth_split",
+      "note": "Users live on separate Runtime API / local toolkit, not hosted MAPI MCP",
+      "receipt": "User CRUD (/v1/users) lives in docs.knock.app/openapi.json (Runtime API, 118 ops) and local @knocklabs/agent-toolkit, not hosted mcp.knock.app/mcp (MAPI).",
+      "source_url": "https://docs.knock.app/openapi.json"
+    },
+    {
+      "id": 2,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Full <code>/v1/audiences</code> CRUD, validate &amp; discard in hosted MAPI",
+      "receipt": "docs.knock.app/mapi/openapi.json exposes full /v1/audiences list, get, upsert, validate, and discard operations.",
+      "source_url": "https://docs.knock.app/mapi/openapi.json"
+    },
+    {
+      "id": 3,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Email, SMS, push, in-app, Slack/Teams + layouts, partials, translations",
+      "receipt": "MAPI exposes multi-channel message templates, email_layouts, partials, guides, and translations across 6+ channels.",
+      "source_url": "https://docs.knock.app/mapi/openapi.json"
+    },
+    {
+      "id": 4,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Full <code>/v1/broadcasts</code> upsert, archive &amp; validate in hosted MAPI",
+      "receipt": "MAPI /v1/broadcasts endpoints cover full broadcast authoring, archiving, validation, and environment commits.",
+      "source_url": "https://docs.knock.app/mapi/openapi.json"
+    },
+    {
+      "id": 5,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Broadcast <code>/send</code>, <code>/run</code> &amp; <code>/cancel</code> endpoints in MAPI",
+      "receipt": "MAPI exposes POST /v1/broadcasts/{key}/send, /run, and /cancel directly inside the hosted MCP surface.",
+      "source_url": "https://docs.knock.app/mapi/openapi.json"
+    },
+    {
+      "id": 6,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Full workflow CRUD via <code>execute_mapi_write</code> + <code>start_knock_agent</code>",
+      "receipt": "MAPI /v1/workflows supports full multi-channel step graphs (delays, batches, throttles, digests, branches, webhooks).",
+      "source_url": "https://docs.knock.app/mapi/openapi.json"
+    },
+    {
+      "id": 7,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Workflow <code>/activate</code> + git-style branches, commits &amp; env promote",
+      "receipt": "MAPI exposes /v1/workflows/{key}/activate alongside /v1/branches, /v1/commits, and /v1/commits/promote.",
+      "source_url": "https://docs.knock.app/mapi/openapi.json"
+    },
+    {
+      "id": 8,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Multi-channel transactional workflows with digests, throttling &amp; idempotency",
+      "receipt": "Core Knock strength: transactional notification workflows with digests, batching, throttling, preferences, and idempotency keys.",
+      "source_url": "https://docs.knock.app/mapi/openapi.json"
+    },
+    {
+      "id": 9,
+      "score": 0.5,
+      "gap_type": "product_gap",
+      "note": "24 ops for inbound warehouse syncs &amp; sources; no outbound CDP destinations",
+      "receipt": "MAPI exposes 24 operations for inbound warehouse syncs and data sources, but Knock does not act as an outbound CDP / Reverse ETL router.",
+      "source_url": "https://docs.knock.app/mapi/openapi.json"
+    },
+    {
+      "id": 10,
+      "score": 0.5,
+      "gap_type": "auth_split",
+      "note": "Delivery logs on separate Runtime API; no SQL or marketing attribution in MAPI",
+      "receipt": "Message delivery logs sit on the separate Runtime API (docs.knock.app/openapi.json); MAPI lacks SQL/cohort marketing attribution.",
+      "source_url": "https://docs.knock.app/openapi.json"
+    },
+    {
+      "id": 11,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Environments, branches, channels, webhooks, preference center &amp; schemas",
+      "receipt": "MAPI covers environments, branches, channel configs, webhooks, message types, schemas, and headless accounts.",
+      "source_url": "https://docs.knock.app/mapi/openapi.json"
+    },
+    {
+      "id": 12,
+      "score": 0.5,
+      "gap_type": "auth_split",
+      "note": "Verb-split read/write + <code>/validate</code> + audit log, but MAPI &amp; runtime auth split",
+      "receipt": "Hosted MCP cleanly splits execute_mapi_read vs execute_mapi_write and offers /validate + branches + audit log, but auth/execution is split across MAPI vs Runtime API.",
+      "source_url": "https://docs.knock.app/developer-tools/mcp-server"
+    }
+  ]
+}

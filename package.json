@@ -1,0 +1,23 @@
+{
+  "name": "mcp-cep-bench",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "Open, receipt-backed benchmark evaluating how well Customer Engagement & Messaging Platforms work for AI agents via MCP.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/customerio/mcp-cep-bench.git"
+  },
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "discover": "node eval/discover.mjs",
+    "grade": "node eval/grade.mjs",
+    "render-cards": "node scripts/render-cards.mjs",
+    "build:site": "node scripts/build-site.mjs",
+    "build": "npm run validate && npm run render-cards && npm run build:site"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

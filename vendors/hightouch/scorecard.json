@@ -1,0 +1,138 @@
+{
+  "slug": "hightouch",
+  "name": "Hightouch",
+  "website": "https://hightouch.com",
+  "category": "CDP / Reverse ETL",
+  "rubric_version": "1.0.0",
+  "audited_at": "2026-12-04",
+  "verification_tier": "docs_audited",
+  "mcp": {
+    "status": "GA Hosted",
+    "endpoint": "https://docs.hightouch.com/mcp",
+    "architecture": "Workspace MCP (~22 tools) + Docs MCP (read-only)",
+    "tool_count": 22,
+    "api_ops_count": 22,
+    "auth": "OAuth / API key",
+    "oauth_scopes_count": null,
+    "agentic_signup": false,
+    "has_cli": false,
+    "has_llms_txt": true,
+    "openapi_urls": [],
+    "docs_urls": [
+      "https://hightouch.com/docs"
+    ],
+    "subtitle": "Workspace MCP (<strong>~22 tools</strong>) + Docs MCP · Warehouse-Native CDP &amp; Reverse ETL",
+    "source_label": "Audited Dec 4, 2026 against Hightouch Workspace MCP (~22 tools) &amp; Docs MCP"
+  },
+  "summary": {
+    "takeaway": "Strong composable CDP &amp; Reverse ETL MCP for warehouse models, Customer Studio audiences, sources, destinations, and sync triggers — but intentionally zero native email, SMS, push, or in-app sending (it syncs into downstream CEPs).",
+    "strengths": [
+      "Clean ~22-tool Workspace MCP covering warehouse models, Reverse ETL syncs, sources, destinations, and Customer Studio audiences",
+      "Pairs cleanly with warehouse-native AI Decisioning workflows",
+      "Dedicated read-only Docs MCP (docs.hightouch.com/mcp)"
+    ],
+    "gaps": [
+      "Zero native messaging channels (no email, SMS, push, in-app, broadcasts, journeys, or transactional sends — requires a downstream CEP)",
+      "No native message delivery or email/SMS engagement analytics",
+      "No sending domain or messaging webhook configuration"
+    ]
+  },
+  "workflows": [
+    {
+      "id": 1,
+      "score": 0.5,
+      "gap_type": "product_gap",
+      "note": "Warehouse-backed customer models &amp; traits; no native messaging profile store",
+      "receipt": "Inspects warehouse customer models and traits, but does not act as a messaging profile/suppression store.",
+      "source_url": "https://hightouch.com/docs"
+    },
+    {
+      "id": 2,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Full Customer Studio dynamic audience &amp; segment management",
+      "receipt": "Core Hightouch strength: Customer Studio audience creation, SQL/visual traits, and sync targeting.",
+      "source_url": "https://hightouch.com/docs"
+    },
+    {
+      "id": 3,
+      "score": 0.5,
+      "gap_type": "product_gap",
+      "note": "AI Decisioning creative/offer metadata only; no native channel template builder",
+      "receipt": "Manages decisioning metadata/variants, but actual email/SMS/push templates live in downstream CEPs.",
+      "source_url": "https://hightouch.com/docs"
+    },
+    {
+      "id": 4,
+      "score": 0.0,
+      "gap_type": "product_gap",
+      "note": "No native one-time email/SMS/push broadcast authoring",
+      "receipt": "Hightouch syncs audiences to downstream CEPs rather than authoring native broadcasts.",
+      "source_url": "https://hightouch.com/docs"
+    },
+    {
+      "id": 5,
+      "score": 0.0,
+      "gap_type": "product_gap",
+      "note": "No native campaign send or scheduling",
+      "receipt": "Does not send or schedule messages directly.",
+      "source_url": "https://hightouch.com/docs"
+    },
+    {
+      "id": 6,
+      "score": 0.0,
+      "gap_type": "product_gap",
+      "note": "No native multi-step messaging journey builder in MCP",
+      "receipt": "Orchestrates audience syncs rather than multi-step messaging canvases via MCP.",
+      "source_url": "https://hightouch.com/docs"
+    },
+    {
+      "id": 7,
+      "score": 0.0,
+      "gap_type": "product_gap",
+      "note": "No native messaging journey publishing",
+      "receipt": "No live messaging journey activation tools.",
+      "source_url": "https://hightouch.com/docs"
+    },
+    {
+      "id": 8,
+      "score": 0.0,
+      "gap_type": "product_gap",
+      "note": "No transactional messaging delivery",
+      "receipt": "Hightouch is a Composable CDP / Reverse ETL platform, not a transactional messaging provider.",
+      "source_url": "https://hightouch.com/docs"
+    },
+    {
+      "id": 9,
+      "score": 1.0,
+      "gap_type": "none",
+      "note": "Full warehouse models, sources, destinations &amp; Reverse ETL sync triggers",
+      "receipt": "Primary strength of Hightouch Workspace MCP: managing warehouse sources, destinations, models, and Reverse ETL sync runs.",
+      "source_url": "https://hightouch.com/docs"
+    },
+    {
+      "id": 10,
+      "score": 0.0,
+      "gap_type": "product_gap",
+      "note": "Sync run logs only; no native campaign/message delivery analytics",
+      "receipt": "Tracks Reverse ETL sync status rather than email/SMS/push delivery and engagement analytics.",
+      "source_url": "https://hightouch.com/docs"
+    },
+    {
+      "id": 11,
+      "score": 0.0,
+      "gap_type": "product_gap",
+      "note": "No sending domain, messaging channel, or delivery webhook config",
+      "receipt": "No messaging channel or sending domain provisioning.",
+      "source_url": "https://hightouch.com/docs"
+    },
+    {
+      "id": 12,
+      "score": 0.5,
+      "gap_type": "mcp_gap",
+      "note": "Workspace auth &amp; sync status visibility, but limited dry-run guardrails",
+      "receipt": "Workspace-scoped auth with sync inspection, without full messaging dry-run or granular agent send gates.",
+      "source_url": "https://hightouch.com/docs"
+    }
+  ]
+}
