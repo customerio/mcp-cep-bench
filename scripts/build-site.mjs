@@ -6,6 +6,7 @@
  * pure white ground, deep evergreen ink, Customer.io verdant-halo pill CTAs, warm ash bands,
  * Attio hairline architectural grids, pastel category chips, and micro-elevated showcase frames.
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -695,8 +696,22 @@ footer.site-footer {
 }
 `;
 
-function layout({ title, description, activeNav, ogImage, body }) {
+function stripHtml(str) {
+  return String(str ?? '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"');
+}
+
+function layout({ title, description, activeNav, canonicalPath, mdPath, ogImage, jsonLd, body }) {
   const ogImg = ogImage || `${SITE_URL}/cards/customerio.png`;
+  const canonicalUrl = `${SITE_URL}${canonicalPath || '/'}`;
+  const mdUrl = `${SITE_URL}${mdPath || '/index.md'}`;
+  const ldScript = jsonLd
+    ? `\n  <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>`
+    : '';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -704,14 +719,19 @@ function layout({ title, description, activeNav, ogImage, body }) {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${escapeHtml(title)} — Engagement Bench</title>
   <meta name="description" content="${escapeHtml(description)}" />
+  <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
+  <link rel="alternate" type="text/markdown" href="${escapeHtml(mdUrl)}" title="Markdown version" />
+  <link rel="describedby" type="text/markdown" href="${SITE_URL}/llms.txt" title="LLM site index" />
+  <link rel="api-catalog" type="application/linkset+json" href="${SITE_URL}/.well-known/api-catalog" />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
   <meta property="og:title" content="${escapeHtml(title)} — Engagement Bench" />
   <meta property="og:description" content="${escapeHtml(description)}" />
   <meta property="og:image" content="${escapeHtml(ogImg)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${escapeHtml(title)} — Engagement Bench" />
   <meta name="twitter:description" content="${escapeHtml(description)}" />
-  <meta name="twitter:image" content="${escapeHtml(ogImg)}" />
+  <meta name="twitter:image" content="${escapeHtml(ogImg)}" />${ldScript}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -745,7 +765,7 @@ function layout({ title, description, activeNav, ogImage, body }) {
     <div class="shell" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center;">
       <div>
         <strong style="color:var(--taste-ink);">Engagement Bench</strong> · MIT Licensed · Rubric v${rubric.version} ·
-        JSON API: <a href="/api/leaderboard.json">leaderboard.json</a> · <a href="/api/rubric.json">rubric.json</a>
+        For Agents: <a href="/llms.txt">llms.txt</a> · <a href="/llms-full.txt">llms-full.txt</a> · <a href="/openapi.json">openapi.json</a> · <a href="/api/leaderboard.json">leaderboard.json</a>
       </div>
       <div>
         Think a score is wrong or outdated? <a href="${REPO_URL}/issues/new?template=score-correction.yml" style="font-weight:600;">Open a receipt-backed correction →</a>
@@ -1006,13 +1026,82 @@ function buildIndex(vendors) {
         });
         window.open('${REPO_URL}/issues/new?' + params.toString(), '_blank', 'noopener');
       });
+
+      // Progressive WebMCP registration for agentic browsers
+      if (typeof navigator !== 'undefined' && navigator.modelContext && typeof navigator.modelContext.registerTool === 'function') {
+        try {
+          navigator.modelContext.registerTool({
+            name: 'list_vendors',
+            description: 'Return the Engagement Bench leaderboard of customer engagement platforms scored against the 12-workflow MCP readiness rubric.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                category: { type: 'string', description: 'Optional category filter (e.g. Full CEP, Email + SMS, Email-only, Notification Infra)' }
+              }
+            },
+            execute: async (input = {}) => {
+              const res = await fetch('/api/leaderboard.json');
+              const data = await res.json();
+              if (input.category) {
+                data.vendors = data.vendors.filter((v) => v.category.toLowerCase() === input.category.toLowerCase());
+              }
+              return data;
+            }
+          });
+          navigator.modelContext.registerTool({
+            name: 'get_vendor_scorecard',
+            description: 'Fetch the complete 12-workflow MCP scorecard with verifiable receipts for a single vendor slug (e.g. customerio, knock, unitpost, loops, braze, klaviyo).',
+            inputSchema: {
+              type: 'object',
+              required: ['slug'],
+              properties: {
+                slug: { type: 'string', description: 'Vendor slug from list_vendors' }
+              }
+            },
+            execute: async ({ slug }) => {
+              const res = await fetch('/api/vendors/' + encodeURIComponent(slug) + '.json');
+              if (!res.ok) return { error: 'Vendor not found', slug };
+              return await res.json();
+            }
+          });
+        } catch (_) {}
+      }
     })();
   </script>`;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        name: 'Engagement Bench',
+        url: SITE_URL,
+        description: rubric.description,
+      },
+      {
+        '@type': 'Dataset',
+        name: `Engagement Bench — MCP Readiness Benchmark (Rubric v${rubric.version})`,
+        description: rubric.description,
+        url: SITE_URL,
+        license: 'https://opensource.org/licenses/MIT',
+        version: rubric.version,
+        dateModified: rubric.published_at,
+        creator: { '@type': 'Organization', name: 'Customer.io', url: 'https://customer.io' },
+        distribution: [
+          { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: `${SITE_URL}/api/leaderboard.json` },
+          { '@type': 'DataDownload', encodingFormat: 'text/markdown', contentUrl: `${SITE_URL}/llms-full.txt` },
+        ],
+      },
+    ],
+  };
 
   return layout({
     title: 'MCP Readiness Benchmark for Customer Engagement Platforms',
     description: 'Open, receipt-backed benchmark evaluating how well Customer Engagement & Messaging Platforms work for AI agents via MCP.',
     activeNav: 'home',
+    canonicalPath: '/',
+    mdPath: '/index.md',
+    jsonLd,
     body,
   });
 }
@@ -1132,11 +1221,30 @@ function buildVendorPage(v) {
     </div>
   </main>`;
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: `${v.name} MCP Readiness Scorecard (${v.computed.pct}%)`,
+    description: stripHtml(v.summary.takeaway),
+    url: `${SITE_URL}/vendors/${v.slug}`,
+    dateModified: v.audited_at,
+    author: { '@type': 'Organization', name: 'Engagement Bench', url: SITE_URL },
+    about: {
+      '@type': 'SoftwareApplication',
+      name: v.name,
+      url: v.website,
+      applicationCategory: v.category,
+    },
+  };
+
   return layout({
     title: `${v.name} (${v.computed.pct}%)`,
     description: `${v.name} scored ${v.computed.pct}% (${v.computed.total.toFixed(1)}/12 workflows) on Engagement Bench Rubric v${v.rubric_version}.`,
     activeNav: '',
+    canonicalPath: `/vendors/${v.slug}`,
+    mdPath: `/vendors/${v.slug}.md`,
     ogImage: `${SITE_URL}/cards/${v.slug}.png`,
+    jsonLd,
     body,
   });
 }
@@ -1204,12 +1312,305 @@ npm run build</pre>
     </div>
   </main>`;
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: `Engagement Bench Methodology & Rubric v${rubric.version}`,
+    description: rubric.description,
+    url: `${SITE_URL}/methodology`,
+    dateModified: rubric.published_at,
+    author: { '@type': 'Organization', name: 'Engagement Bench', url: SITE_URL },
+  };
+
   return layout({
     title: 'Methodology & Rubric',
     description: 'Rubric v1.0.0 criteria for scoring MCP readiness across 12 lifecycle marketing workflows.',
     activeNav: 'methodology',
+    canonicalPath: '/methodology',
+    mdPath: '/methodology.md',
+    jsonLd,
     body,
   });
+}
+
+function buildIndexMarkdown(vendors) {
+  const rows = vendors
+    .map(
+      (v, i) =>
+        `| ${i + 1} | [${v.name}](${SITE_URL}/vendors/${v.slug}.md) | ${v.category} | **${v.computed.pct}%** (${v.computed.total.toFixed(1)}/12) | ${v.computed.core_pct}% (${v.computed.core_total.toFixed(1)}/10) | ${v.verification_tier} | ${v.mcp.agentic_signup ? 'Yes' : 'No'} |`
+    )
+    .join('\n');
+
+  return `# Engagement Bench — MCP Readiness Benchmark (Rubric v${rubric.version})
+
+> ${rubric.description} Scores reflect docs & OpenAPI surface audits unless explicitly badged \`live_verified\`. Maintained by Customer.io; open to vendor PRs at ${REPO_URL}.
+
+## Machine-Readable Endpoints
+
+- Leaderboard JSON: ${SITE_URL}/api/leaderboard.json
+- Rubric JSON: ${SITE_URL}/api/rubric.json
+- OpenAPI 3.1 Spec: ${SITE_URL}/openapi.json
+- LLM Index: ${SITE_URL}/llms.txt
+- Full One-Shot Dump: ${SITE_URL}/llms-full.txt
+- RFC 9727 API Catalog: ${SITE_URL}/.well-known/api-catalog
+
+## Leaderboard
+
+| Rank | Platform | Category | Full CEP (12) | Msg Core (10) | Verification | Agent Signup |
+|---:|---|---|---:|---:|---|---|
+${rows}
+
+## Methodology
+
+Read the full 12-workflow criteria at ${SITE_URL}/methodology.md.
+`;
+}
+
+function buildVendorMarkdown(v) {
+  const wfLines = v.workflows
+    .slice()
+    .sort((a, b) => a.id - b.id)
+    .map((w) => {
+      const meta = wfMap.get(w.id);
+      const sym = w.score === 1 ? 'Full (1.0)' : w.score === 0.5 ? 'Partial (0.5)' : 'None (0.0)';
+      return `| ${meta.code} | ${meta.title} | ${sym} | ${w.gap_type} | ${stripHtml(w.note)} | ${w.receipt}${w.source_url ? ` ([source](${w.source_url}))` : ''} |`;
+    })
+    .join('\n');
+
+  return `# ${v.name} — MCP Readiness Scorecard (${v.computed.pct}%)
+
+- **URL:** ${SITE_URL}/vendors/${v.slug}
+- **JSON API:** ${SITE_URL}/api/vendors/${v.slug}.json
+- **Category:** ${v.category}
+- **Score (Full CEP 12):** ${v.computed.pct}% (${v.computed.total.toFixed(1)} / 12)
+- **Score (Messaging Core 10):** ${v.computed.core_pct}% (${v.computed.core_total.toFixed(1)} / 10)
+- **Verification Tier:** ${v.verification_tier} (audited ${v.audited_at}, rubric v${v.rubric_version})
+- **MCP Status:** ${v.mcp.status}
+- **MCP Endpoint:** ${v.mcp.endpoint || 'Not publicly listed'}
+- **Architecture:** ${v.mcp.architecture}
+- **Auth:** ${v.mcp.auth}
+- **Agentic Self-Signup:** ${v.mcp.agentic_signup ? 'Yes' : 'No'} | **CLI:** ${v.mcp.has_cli ? 'Yes' : 'No'} | **llms.txt:** ${v.mcp.has_llms_txt ? 'Yes' : 'No'}
+
+## Takeaway
+
+${stripHtml(v.summary.takeaway)}
+
+## Strengths
+
+${v.summary.strengths.map((s) => `- ${s}`).join('\n')}
+
+## Key Gaps
+
+${v.summary.gaps.map((g) => `- ${g}`).join('\n')}
+
+## 12-Workflow Audit Receipts
+
+| # | Workflow | Score | Gap Type | Summary | Verifiable Receipt |
+|---|---|---|---|---|---|
+${wfLines}
+`;
+}
+
+function buildMethodologyMarkdown() {
+  const rows = rubric.workflows
+    .map(
+      (w) =>
+        `### ${w.code}. ${w.title}${w.messaging_core ? '' : ' (CEP Extension)'}\n\n- **Full (1.0):** ${w.criteria.full}\n- **Partial (0.5):** ${w.criteria.partial}\n- **None (0.0):** ${w.criteria.none}\n`
+    )
+    .join('\n');
+
+  return `# Engagement Bench — Methodology & Rubric v${rubric.version}
+
+> ${rubric.description} Published ${rubric.published_at}.
+
+## Scoring Values
+
+- **Full (1.0):** ${rubric.scoring.full.definition}
+- **Partial (0.5):** ${rubric.scoring.partial.definition}
+- **None (0.0):** ${rubric.scoring.none.definition}
+
+## Gap Types
+
+${Object.entries(rubric.gap_types)
+  .map(([k, val]) => `- **\`${k}\`**: ${val}`)
+  .join('\n')}
+
+## 12 Core Lifecycle Workflows
+
+${rows}
+`;
+}
+
+function buildLlmsTxt(vendors) {
+  return `# Engagement Bench
+
+> Open, receipt-backed benchmark evaluating how many of 12 core lifecycle marketing & messaging workflows an AI agent can execute via each Customer Engagement Platform's official MCP server. Every page also supports \`Accept: text/markdown\` content negotiation and \`.md\` URLs.
+
+## Core Endpoints
+
+- [Leaderboard (Markdown)](${SITE_URL}/index.md): Ranked summary of all ${vendors.length} evaluated platforms.
+- [Full One-Shot Benchmark (llms-full.txt)](${SITE_URL}/llms-full.txt): Complete rubric, all ${vendors.length} vendor scorecards, and all ${vendors.length * 12} receipts in a single Markdown document.
+- [Methodology & Rubric v${rubric.version}](${SITE_URL}/methodology.md): Exact 12-workflow criteria, gap types, and verification tiers.
+- [Leaderboard JSON API](${SITE_URL}/api/leaderboard.json): Structured JSON rankings.
+- [Rubric JSON API](${SITE_URL}/api/rubric.json): Machine-readable rubric v${rubric.version}.
+- [OpenAPI 3.1 Spec](${SITE_URL}/openapi.json): OpenAPI contract for all read-only JSON endpoints.
+- [API Catalog (RFC 9727)](${SITE_URL}/.well-known/api-catalog): Linkset discovery for APIs and docs.
+- [Agent Skills Index](${SITE_URL}/.well-known/agent-skills/index.json): Installable/readable skill manifest for querying Engagement Bench.
+
+## Audited Vendors (${vendors.length})
+
+${vendors
+  .map(
+    (v) =>
+      `- [${v.name} — ${v.computed.pct}% (${v.computed.total.toFixed(1)}/12)](${SITE_URL}/vendors/${v.slug}.md): ${v.category} · ${v.verification_tier} · [JSON](${SITE_URL}/api/vendors/${v.slug}.json)`
+  )
+  .join('\n')}
+`;
+}
+
+function buildLlmsFullTxt(vendors) {
+  return [
+    buildIndexMarkdown(vendors),
+    '\n---\n\n',
+    buildMethodologyMarkdown(),
+    '\n---\n\n',
+    vendors.map((v) => buildVendorMarkdown(v)).join('\n---\n\n'),
+  ].join('');
+}
+
+function buildOpenApiSpec(vendors) {
+  return {
+    openapi: '3.1.0',
+    info: {
+      title: 'Engagement Bench Read-Only Data API',
+      version: rubric.version,
+      description:
+        'Static, CORS-enabled JSON endpoints exposing MCP readiness scores, 12-workflow rubric definitions, and verifiable OpenAPI/documentation receipts for customer engagement platforms.',
+      license: { name: 'MIT', url: 'https://opensource.org/licenses/MIT' },
+    },
+    servers: [{ url: SITE_URL, description: 'Production' }],
+    paths: {
+      '/api/leaderboard.json': {
+        get: {
+          operationId: 'getLeaderboard',
+          summary: 'Get ranked MCP readiness leaderboard for all evaluated platforms',
+          responses: {
+            '200': {
+              description: 'Ranked list of platforms with Full CEP (12) and Messaging Core (10) scores',
+              content: { 'application/json': { schema: { type: 'object' } } },
+            },
+          },
+        },
+      },
+      '/api/rubric.json': {
+        get: {
+          operationId: 'getRubric',
+          summary: 'Get canonical 12-workflow rubric criteria and gap definitions',
+          responses: {
+            '200': {
+              description: 'Rubric v1.0.0 definition',
+              content: { 'application/json': { schema: { type: 'object' } } },
+            },
+          },
+        },
+      },
+      '/api/vendors/{slug}.json': {
+        get: {
+          operationId: 'getVendorScorecard',
+          summary: 'Get complete 12-workflow scorecard and verifiable receipts for one vendor',
+          parameters: [
+            {
+              name: 'slug',
+              in: 'path',
+              required: true,
+              schema: { type: 'string', enum: vendors.map((v) => v.slug) },
+            },
+          ],
+          responses: {
+            '200': {
+              description: 'Detailed vendor scorecard with 12 receipts',
+              content: { 'application/json': { schema: { type: 'object' } } },
+            },
+          },
+        },
+      },
+    },
+  };
+}
+
+function buildSkillMarkdown(vendors) {
+  return `---
+name: engagement-bench
+description: Query Engagement Bench (engagementbench.com) for open, receipt-backed MCP readiness scores across Customer Engagement & Messaging Platforms.
+---
+
+# Engagement Bench Skill
+
+Use Engagement Bench when evaluating or comparing how well Customer Engagement Platforms (Customer.io, Knock, Unitpost, Loops, Braze, Klaviyo, HubSpot, Salesforce MC, ActiveCampaign, Iterable, Hightouch, Mailchimp, SendGrid) support AI agents via official MCP servers.
+
+## Preferred Machine-Readable Access (Zero Scraping Needed)
+
+1. **Quick summary & all ${vendors.length} rankings:** \`GET ${SITE_URL}/api/leaderboard.json\` (or \`GET ${SITE_URL}/\` with \`Accept: text/markdown\`).
+2. **Full one-shot context (all ${vendors.length} vendors + ${vendors.length * 12} receipts):** \`GET ${SITE_URL}/llms-full.txt\`.
+3. **Single vendor receipts:** \`GET ${SITE_URL}/api/vendors/<slug>.json\` or \`GET ${SITE_URL}/vendors/<slug>.md\`.
+4. **Rubric definitions:** \`GET ${SITE_URL}/api/rubric.json\` or \`GET ${SITE_URL}/methodology.md\`.
+
+## Important Interpretation Rules
+
+- Scores reflect **docs & OpenAPI surface audits** unless \`verification_tier\` is \`live_verified\`.
+- Always check \`gap_type\` (\`mcp_gap\` vs \`product_gap\` vs \`auth_split\` vs \`beta_or_limited\`) before concluding whether a capability is missing from the product or merely unexposed in MCP.
+`;
+}
+
+function buildRobotsTxt() {
+  return `# Engagement Bench — Open, agent-friendly benchmark
+# Content Signals (Cloudflare Content Signals / AI access preferences)
+User-agent: *
+Content-Signal: ai-train=yes, search=yes, ai-input=yes
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: ${SITE_URL}/sitemap.xml
+`;
+}
+
+function buildSitemapXml(vendors) {
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = [
+    { loc: `${SITE_URL}/`, lastmod: today, priority: '1.0' },
+    { loc: `${SITE_URL}/methodology`, lastmod: rubric.published_at, priority: '0.8' },
+    { loc: `${SITE_URL}/llms.txt`, lastmod: today, priority: '0.7' },
+    { loc: `${SITE_URL}/llms-full.txt`, lastmod: today, priority: '0.7' },
+    ...vendors.map((v) => ({ loc: `${SITE_URL}/vendors/${v.slug}`, lastmod: v.audited_at, priority: '0.9' })),
+  ];
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url><loc>${u.loc}</loc><lastmod>${u.lastmod}</lastmod><priority>${u.priority}</priority></url>`).join('\n')}
+</urlset>
+`;
 }
 
 function main() {
@@ -1220,6 +1621,8 @@ function main() {
   fs.mkdirSync(path.join(DIST, 'badges'), { recursive: true });
   fs.mkdirSync(path.join(DIST, 'methodology'), { recursive: true });
   fs.mkdirSync(path.join(DIST, 'api', 'vendors'), { recursive: true });
+  fs.mkdirSync(path.join(DIST, '.well-known', 'agent-skills'), { recursive: true });
+  fs.mkdirSync(path.join(DIST, 'skills', 'engagement-bench'), { recursive: true });
 
   for (const v of vendors) {
     const srcDir = path.join(ROOT, 'vendors', v.slug);
@@ -1233,11 +1636,115 @@ function main() {
     const vOutDir = path.join(DIST, 'vendors', v.slug);
     fs.mkdirSync(vOutDir, { recursive: true });
     fs.writeFileSync(path.join(vOutDir, 'index.html'), buildVendorPage(v));
+    fs.writeFileSync(path.join(DIST, 'vendors', `${v.slug}.md`), buildVendorMarkdown(v));
     fs.writeFileSync(path.join(DIST, 'api', 'vendors', `${v.slug}.json`), JSON.stringify(v, null, 2) + '\n');
   }
 
+  // HTML + Markdown twins
   fs.writeFileSync(path.join(DIST, 'index.html'), buildIndex(vendors));
+  fs.writeFileSync(path.join(DIST, 'index.md'), buildIndexMarkdown(vendors));
   fs.writeFileSync(path.join(DIST, 'methodology', 'index.html'), buildMethodologyPage());
+  fs.writeFileSync(path.join(DIST, 'methodology.md'), buildMethodologyMarkdown());
+
+  // Agent discovery & scraping assets
+  fs.writeFileSync(path.join(DIST, 'robots.txt'), buildRobotsTxt());
+  fs.writeFileSync(path.join(DIST, 'sitemap.xml'), buildSitemapXml(vendors));
+  fs.writeFileSync(path.join(DIST, 'llms.txt'), buildLlmsTxt(vendors));
+  fs.writeFileSync(path.join(DIST, 'llms-full.txt'), buildLlmsFullTxt(vendors));
+  fs.writeFileSync(path.join(DIST, 'openapi.json'), JSON.stringify(buildOpenApiSpec(vendors), null, 2) + '\n');
+
+  const skillMd = buildSkillMarkdown(vendors);
+  const skillDigest = crypto.createHash('sha256').update(skillMd).digest('hex');
+  fs.writeFileSync(path.join(DIST, 'skills', 'engagement-bench', 'SKILL.md'), skillMd);
+  fs.writeFileSync(
+    path.join(DIST, '.well-known', 'agent-skills', 'index.json'),
+    JSON.stringify(
+      {
+        $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json',
+        skills: [
+          {
+            name: 'engagement-bench',
+            type: 'skill-md',
+            description: 'Query open, receipt-backed MCP readiness scores across Customer Engagement & Messaging Platforms.',
+            url: `${SITE_URL}/skills/engagement-bench/SKILL.md`,
+            digest: `sha256:${skillDigest}`,
+          },
+        ],
+      },
+      null,
+      2
+    ) + '\n'
+  );
+
+  // RFC 9727 API Catalog
+  fs.writeFileSync(
+    path.join(DIST, '.well-known', 'api-catalog'),
+    JSON.stringify(
+      {
+        linkset: [
+          {
+            anchor: `${SITE_URL}/.well-known/api-catalog`,
+            item: [{ href: `${SITE_URL}/api/leaderboard.json` }],
+          },
+          {
+            anchor: `${SITE_URL}/api/leaderboard.json`,
+            'service-desc': [
+              {
+                href: `${SITE_URL}/openapi.json`,
+                type: 'application/json',
+                title: 'Engagement Bench OpenAPI 3.1 specification',
+              },
+            ],
+            'service-doc': [
+              {
+                href: `${SITE_URL}/methodology`,
+                type: 'text/html',
+                title: 'Engagement Bench methodology and 12-workflow rubric',
+              },
+              {
+                href: `${SITE_URL}/llms.txt`,
+                type: 'text/markdown',
+                title: 'LLM-readable site index',
+              },
+            ],
+          },
+        ],
+      },
+      null,
+      2
+    ) + '\n'
+  );
+
+  // A2A / Agent Card discovery manifest
+  fs.writeFileSync(
+    path.join(DIST, '.well-known', 'agent-card.json'),
+    JSON.stringify(
+      {
+        name: 'Engagement Bench',
+        description: rubric.description,
+        url: SITE_URL,
+        version: rubric.version,
+        provider: { organization: 'Customer.io', url: 'https://customer.io' },
+        documentationUrl: `${SITE_URL}/llms.txt`,
+        capabilities: {
+          markdownNegotiation: true,
+          openApi: `${SITE_URL}/openapi.json`,
+          agentSkills: `${SITE_URL}/.well-known/agent-skills/index.json`,
+          webMcp: true,
+        },
+        skills: [
+          {
+            id: 'query-benchmark',
+            name: 'Query MCP Readiness Benchmark',
+            description: 'Read ranked MCP readiness scores and verifiable 12-workflow receipts via JSON API or Markdown.',
+          },
+        ],
+      },
+      null,
+      2
+    ) + '\n'
+  );
+
   fs.writeFileSync(path.join(DIST, 'api', 'rubric.json'), JSON.stringify(rubric, null, 2) + '\n');
   fs.writeFileSync(
     path.join(DIST, 'api', 'leaderboard.json'),
