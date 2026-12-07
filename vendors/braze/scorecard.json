@@ -25,7 +25,7 @@
     "source_label": "Audited Dec 4, 2026 against Braze GA Hosted MCP documentation (~42 tools)"
   },
   "summary": {
-    "takeaway": "Polished enterprise OAuth governance (redirect-URI allowlist and global token revocation) plus solid read/authoring for segments, templates, campaigns, and analytics — but intentionally narrow (~42 tools): zero customer PII/profile tools, read-only Canvases, no transactional API, and no workspace/CDP ops.",
+    "takeaway": "Polished enterprise OAuth governance (redirect-URI allowlist and global token revocation) plus solid read/authoring for segments, templates, campaigns, and analytics — but narrow (~42 tools): zero customer PII/profile tools, direct Canvas tools are read-only (external editing via Operator beta unverified), no transactional API, and no workspace/CDP ops.",
     "strengths": [
       "Best-in-class enterprise OAuth fleet governance (Admin > OAuth client allowlist and global revoke-all)",
       "Clean, curated ~42-tool footprint covering segments, templates, campaigns, and analytics",
@@ -33,7 +33,7 @@
     ],
     "gaps": [
       "Zero customer profile / PII tools exposed in MCP (intentionally omitted)",
-      "Canvases (multi-step journeys) are read-only — cannot build or activate Canvases via MCP",
+      "Direct Canvas tools are read-only — editing a Canvas from an external client via Operator beta wasn't verified",
       "No transactional send tools, no CDP/Reverse ETL management, no domain/webhook config, and no native dry-run"
     ]
   },
@@ -82,8 +82,8 @@
       "id": 6,
       "score": 0.0,
       "gap_type": "mcp_gap",
-      "note": "Canvases are read-only — cannot build or edit Canvas flows via MCP",
-      "receipt": "Braze MCP exposes Canvas read/summary endpoints only; Canvas step authoring remains UI-only.",
+      "note": "Direct Canvas tools are read-only; Operator beta editing unverified",
+      "receipt": "Braze's direct Canvas MCP tools are read-only; editing a Canvas from an external client through Operator beta was not verified.",
       "source_url": "https://www.braze.com/docs/developer_guide/mcp_server/"
     },
     {

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * Builds the static leaderboard, vendor detail pages, methodology page,
- * shareable assets, and static JSON API into site/dist/.
+ * Engagement Bench — Static Site & JSON API Generator
  *
- * Zero external dependencies — runs in <200ms on Node 20+.
+ * Visual direction extracted via ibelick/skills (extract-taste) from customer.io + attio.com:
+ * pure white ground, deep evergreen ink, Customer.io verdant-halo pill CTAs, warm ash bands,
+ * Attio hairline architectural grids, pastel category chips, and micro-elevated showcase frames.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'site', 'dist');
+const SITE_URL = 'https://engagementbench.com';
 const REPO_URL = 'https://github.com/customerio/mcp-cep-bench';
 
 const rubric = JSON.parse(fs.readFileSync(path.join(ROOT, 'rubric/v1.json'), 'utf8'));
@@ -26,9 +28,23 @@ function escapeHtml(str) {
 }
 
 function tierLabel(tier) {
-  if (tier === 'live_verified') return { text: 'Live Verified', cls: 'tier-live' };
+  if (tier === 'live_verified') return { text: 'Live E2E Verified', cls: 'tier-live' };
   if (tier === 'openapi_verified') return { text: 'OpenAPI Verified', cls: 'tier-openapi' };
   return { text: 'Docs Audited', cls: 'tier-docs' };
+}
+
+function catClass(cat) {
+  const map = {
+    'Full CEP': 'cat-verdant',
+    'Notification Infra': 'cat-aqua',
+    'Email + SMS': 'cat-purple',
+    'Email-only': 'cat-yellow',
+    'Marketing Automation': 'cat-pink',
+    'CRM & Marketing': 'cat-aqua',
+    'CDP / Reverse ETL': 'cat-purple',
+    'Email API': 'cat-ash',
+  };
+  return map[cat] || 'cat-ash';
 }
 
 function gapBadge(gap) {
@@ -76,381 +92,664 @@ function loadVendors() {
 
 const SHARED_CSS = `
 :root {
-  --verdant-300: #ABFFAE;
-  --spruce-700: #0B363B;
-  --spruce-900: #031F23;
-  --spruce-950: #081C1F;
-  --bg: #F7F7F5;
-  --surface: #FFFFFF;
-  --surface-alt: #FAFAF9;
-  --border: #E5E5E2;
-  --border-strong: #D0D0CB;
-  --text: #0B1F22;
-  --muted: #5A6264;
-  --amber-bg: #FEF6DC;
-  --amber-text: #8B3911;
-  --amber-border: #EBC878;
+  --taste-ground: #FFFFFF;
+  --taste-surface: #FAF9F7;
+  --taste-surface-tint: #F4F2EE;
+  --taste-ink: #082428;
+  --taste-ink-mid: #16444A;
+  --taste-ink-soft: #546A6E;
+  --taste-line: rgba(8, 36, 40, 0.09);
+  --taste-line-strong: rgba(8, 36, 40, 0.16);
+  --taste-accent: #0B363B;
+  --taste-halo: #C7FBB9;
+  --taste-verdant-soft: #EDFCE9;
+  --taste-ease: cubic-bezier(0, 0, 0.35, 1);
+  --taste-shadow-window: 0 1px 2px rgba(8, 36, 40, 0.05), 0 16px 40px -12px rgba(8, 36, 40, 0.09);
+  --taste-shadow-card: 0 1px 2px rgba(8, 36, 40, 0.04), 0 4px 12px -4px rgba(8, 36, 40, 0.05);
 }
+
 * { box-sizing: border-box; }
 html, body {
   margin: 0;
   padding: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', ui-sans-serif, system-ui, sans-serif;
-  line-height: 1.5;
+  background: var(--taste-ground);
+  color: var(--taste-ink);
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.48;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
-a { color: var(--spruce-700); text-decoration: none; }
-a:hover { text-decoration: underline; }
+a { color: var(--taste-accent); text-decoration: none; transition: color 0.2s var(--taste-ease); }
+a:hover { color: var(--taste-ink); }
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.88em;
-  background: rgba(11, 54, 59, 0.06);
-  padding: 1px 5px;
-  border-radius: 4px;
+  font-size: 0.85em;
+  background: var(--taste-surface-tint);
+  color: var(--taste-ink-mid);
+  padding: 2px 6px;
+  border-radius: 5px;
 }
-.container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-.topbar {
-  background: var(--spruce-950);
-  color: rgba(255,255,255,0.85);
-  font-size: 12.5px;
-  padding: 8px 0;
+
+.shell { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+.rail-band {
+  border-bottom: 1px solid var(--taste-line);
+}
+.rail-band.warm {
+  background: var(--taste-surface);
+}
+
+/* Announcement bar (Attio / Customer.io editorial tone) */
+.announcement {
+  background: var(--taste-ink);
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 13px;
+  padding: 9px 16px;
   text-align: center;
+  letter-spacing: 0.005em;
 }
-.topbar a { color: var(--verdant-300); font-weight: 600; }
+.announcement a {
+  color: var(--taste-halo);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Sticky airy white header */
 header.site-header {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 30;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--taste-line);
 }
 .header-inner {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  height: 62px;
-  gap: 16px;
+  justify-content: space-between;
+  height: 70px;
+  gap: 20px;
 }
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
+  color: var(--taste-ink);
   font-weight: 700;
-  font-size: 16px;
-  color: var(--spruce-900);
-  text-decoration: none !important;
+  font-size: 17px;
+  letter-spacing: -0.02em;
 }
 .brand-mark {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  background: var(--spruce-950);
-  color: var(--verdant-300);
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--taste-accent);
+  color: var(--taste-halo);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
-  font-weight: 800;
+  box-shadow: 0 0 0 3px var(--taste-halo);
 }
-nav { display: flex; align-items: center; gap: 20px; font-size: 14px; font-weight: 500; }
-nav a { color: var(--muted); }
-nav a:hover, nav a.active { color: var(--spruce-900); text-decoration: none; }
-.btn {
+nav.primary-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-size: 14.5px;
+  font-weight: 500;
+}
+nav.primary-nav a { color: var(--taste-ink-soft); }
+nav.primary-nav a:hover, nav.primary-nav a.active { color: var(--taste-ink); }
+.header-actions { display: flex; align-items: center; gap: 10px; }
+
+/* Signature Customer.io Pill Buttons */
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 22px;
+  border-radius: 9999px;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: all 0.2s var(--taste-ease);
+  white-space: nowrap;
+}
+.btn-pill.primary {
+  background: var(--taste-accent);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px var(--taste-halo);
+}
+.btn-pill.primary:hover {
+  background: var(--taste-ink);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 5px #B6F7A4;
+}
+.btn-pill.outline {
+  background: #FFFFFF;
+  color: var(--taste-ink);
+  border-color: var(--taste-accent);
+}
+.btn-pill.outline:hover {
+  background: var(--taste-surface);
+}
+.btn-pill.sm {
+  padding: 7px 15px;
+  font-size: 13px;
+  box-shadow: none;
+}
+.btn-pill.sm.primary {
+  box-shadow: 0 0 0 3px var(--taste-halo);
+}
+.btn-soft {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  font-size: 13.5px;
+  padding: 7px 13px;
+  border-radius: 9px;
+  font-size: 13px;
   font-weight: 600;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--spruce-900);
+  background: #FFFFFF;
+  color: var(--taste-ink);
+  border: 1px solid var(--taste-line-strong);
+  transition: all 0.2s var(--taste-ease);
   cursor: pointer;
-  text-decoration: none !important;
-  transition: background 0.12s ease, border-color 0.12s ease;
 }
-.btn:hover { background: var(--surface-alt); border-color: var(--spruce-700); }
-.btn-primary {
-  background: var(--spruce-950);
-  color: var(--verdant-300);
-  border-color: var(--spruce-950);
+.btn-soft:hover {
+  background: var(--taste-surface);
+  border-color: var(--taste-accent);
 }
-.btn-primary:hover { background: var(--spruce-700); border-color: var(--spruce-700); }
 
-.hero { padding: 40px 0 28px; }
-.kicker {
-  display: inline-block;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--spruce-700);
-  border: 1.5px solid var(--spruce-700);
-  padding: 3px 11px;
+/* Editorial Hero */
+.hero {
+  padding: 68px 0 52px;
+  text-align: center;
+}
+.eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
   border-radius: 9999px;
+  background: var(--taste-surface);
+  border: 1px solid var(--taste-line-strong);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--taste-ink-mid);
+  margin-bottom: 22px;
+}
+.eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #1AA66B;
+  box-shadow: 0 0 0 3px rgba(26, 166, 107, 0.2);
+}
+.hero h1 {
+  font-size: clamp(40px, 5.2vw, 66px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.028em;
+  color: var(--taste-ink);
+  max-width: 880px;
+  margin: 0 auto 20px;
+}
+.hero h1 em {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.08em;
+  color: var(--taste-ink-mid);
+}
+.hero .lead {
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--taste-ink-soft);
+  max-width: 650px;
+  margin: 0 auto 30px;
+  font-weight: 400;
+}
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+.hero-trust {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 13px;
+  color: var(--taste-ink-soft);
+  margin-top: 8px;
+}
+.hero-trust span { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Attio / Customer.io Hairline Architectural Stat Strip */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--taste-line);
+  border-left: 1px solid var(--taste-line);
+  background: #FFFFFF;
+}
+.stat-cell {
+  padding: 24px 26px;
+  border-right: 1px solid var(--taste-line);
+  border-bottom: 1px solid var(--taste-line);
+  text-align: left;
+}
+.stat-cell .num {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--taste-ink);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.stat-cell .lbl {
+  font-size: 13.5px;
+  color: var(--taste-ink-soft);
+  margin-top: 4px;
+}
+
+/* Two-tone editorial section headers (Attio signature) */
+.section-head {
+  padding: 56px 0 26px;
+}
+.section-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--taste-ink-mid);
+  background: var(--taste-verdant-soft);
+  padding: 4px 10px;
+  border-radius: 6px;
   margin-bottom: 12px;
 }
-h1 {
-  font-size: clamp(28px, 4vw, 42px);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  margin: 0 0 12px;
-  color: var(--spruce-900);
+.section-head h2 {
+  font-size: clamp(26px, 3.2vw, 38px);
+  font-weight: 500;
+  line-height: 1.14;
+  letter-spacing: -0.022em;
+  margin: 0;
+  max-width: 780px;
 }
-.lead {
-  font-size: 16.5px;
-  color: var(--muted);
-  max-width: 760px;
-  margin: 0 0 22px;
+.section-head h2 .muted {
+  color: var(--taste-ink-soft);
+  font-weight: 400;
 }
-.stat-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  margin-bottom: 24px;
-}
-.stat-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 14px 16px;
-}
-.stat-val { font-size: 24px; font-weight: 700; color: var(--spruce-900); line-height: 1.15; }
-.stat-lbl { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 
-.controls {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 18px;
+/* Attio-inspired Micro-Elevated Showcase Window */
+.window-frame {
+  background: #FFFFFF;
+  border: 1px solid var(--taste-line-strong);
+  border-radius: 16px;
+  box-shadow: var(--taste-shadow-window);
+  overflow: hidden;
+  margin-bottom: 48px;
+}
+.window-toolbar {
+  padding: 16px 22px;
+  background: var(--taste-surface);
+  border-bottom: 1px solid var(--taste-line);
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.controls-top {
+.toolbar-row {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
 }
-.seg-toggle {
+.seg-control {
   display: inline-flex;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  background: var(--taste-surface-tint);
   padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--taste-line);
 }
-.seg-toggle button {
+.seg-control button {
   border: none;
   background: transparent;
-  padding: 6px 12px;
-  border-radius: 6px;
+  padding: 7px 14px;
+  border-radius: 7px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--taste-ink-soft);
   cursor: pointer;
+  transition: all 0.2s var(--taste-ease);
 }
-.seg-toggle button.active {
-  background: var(--spruce-950);
-  color: var(--verdant-300);
+.seg-control button.active {
+  background: #FFFFFF;
+  color: var(--taste-ink);
+  box-shadow: 0 1px 3px rgba(8, 36, 40, 0.1);
 }
-.search-input {
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--border-strong);
+.search-box {
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--taste-line-strong);
+  background: #FFFFFF;
+  color: var(--taste-ink);
   font-size: 13.5px;
-  min-width: 240px;
-  background: var(--surface);
-  color: var(--text);
+  min-width: 260px;
+  outline: none;
+  transition: border-color 0.2s var(--taste-ease);
 }
-.pills { display: flex; flex-wrap: wrap; gap: 7px; }
-.pill {
-  padding: 5px 11px;
+.search-box:focus { border-color: var(--taste-accent); }
+.filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.fpill {
+  padding: 5px 12px;
   border-radius: 9999px;
   font-size: 12.5px;
   font-weight: 600;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--muted);
+  border: 1px solid var(--taste-line-strong);
+  background: #FFFFFF;
+  color: var(--taste-ink-soft);
   cursor: pointer;
+  transition: all 0.18s var(--taste-ease);
 }
-.pill.active, .pill:hover {
-  background: var(--spruce-700);
-  color: #fff;
-  border-color: var(--spruce-700);
-}
+.fpill:hover { border-color: var(--taste-accent); color: var(--taste-ink); }
+.fpill.active { background: var(--taste-accent); color: #FFFFFF; border-color: var(--taste-accent); }
 
-.panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  overflow: hidden;
-  margin-bottom: 28px;
-}
-table { width: 100%; border-collapse: collapse; }
-th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
-th {
+/* Leaderboard Table */
+table.bench { width: 100%; border-collapse: collapse; }
+table.bench th {
   font-size: 11.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--muted);
-  background: var(--surface-alt);
   font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  color: var(--taste-ink-soft);
+  padding: 13px 20px;
+  text-align: left;
+  border-bottom: 1px solid var(--taste-line);
+  background: #FFFFFF;
 }
-tr:last-child td { border-bottom: none; }
-tbody tr:hover { background: var(--surface-alt); }
-.rank { font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; width: 46px; }
-.vendor-name { font-weight: 700; font-size: 15px; color: var(--spruce-900); display: block; }
-.vendor-sub { font-size: 12.5px; color: var(--muted); }
+table.bench td {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--taste-line);
+  vertical-align: middle;
+}
+table.bench tbody tr { transition: background 0.15s var(--taste-ease); }
+table.bench tbody tr:hover { background: var(--taste-surface); }
+table.bench tbody tr:last-child td { border-bottom: none; }
 
-.score-cell { min-width: 190px; }
-.score-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
-.score-pct { font-size: 17px; font-weight: 700; color: var(--spruce-900); font-variant-numeric: tabular-nums; }
-.score-frac { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.bar-track { width: 100%; height: 8px; background: #EBEBEB; border-radius: 9999px; overflow: hidden; }
-.bar-fill { height: 100%; background: var(--spruce-700); border-radius: 9999px; }
+.rank-num {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--taste-ink-soft);
+  font-variant-numeric: tabular-nums;
+  width: 48px;
+}
+.v-name {
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--taste-ink);
+  display: inline-block;
+  margin-bottom: 2px;
+}
+.v-arch { font-size: 12.5px; color: var(--taste-ink-soft); }
 
-.badge {
+.score-wrap { min-width: 195px; }
+.score-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.score-pct { font-size: 17px; font-weight: 700; color: var(--taste-ink); font-variant-numeric: tabular-nums; }
+.score-frac { font-size: 12px; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; }
+.meter-track { width: 100%; height: 8px; background: var(--taste-surface-tint); border-radius: 9999px; overflow: hidden; }
+.meter-fill { height: 100%; background: var(--taste-accent); border-radius: 9999px; transition: width 0.25s var(--taste-ease); }
+tr.top-row .meter-fill { background: linear-gradient(90deg, #0B363B 0%, #166558 100%); }
+
+/* Pastel editorial pills (Customer.io palette) */
+.chip {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  gap: 5px;
+  padding: 3px 10px;
   border-radius: 9999px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
 }
-.tier-openapi { background: #E6F7EB; color: #0B4F2C; border: 1px solid #B7E4C7; }
-.tier-live { background: var(--spruce-950); color: var(--verdant-300); }
-.tier-docs { background: #F1F2F4; color: #4B5563; border: 1px solid #D9DCE1; }
-.cat-pill { background: var(--surface-alt); color: var(--spruce-900); border: 1px solid var(--border-strong); }
-.gap-mcp { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
-.gap-product { background: #F3F4F6; color: #374151; border: 1px solid #D1D5DB; }
-.gap-auth { background: #FEF6DC; color: #8B3911; border: 1px solid #EBC878; }
-.gap-beta { background: #EEF2FF; color: #3730A3; border: 1px solid #C7D2FE; }
+.cat-verdant { background: #E9FBE4; color: #0B4A2D; }
+.cat-aqua { background: #E7F8FA; color: #0E4B55; }
+.cat-purple { background: #F1EEFE; color: #402C7A; }
+.cat-yellow { background: #FFF6DC; color: #7C4A03; }
+.cat-pink { background: #FDEEF7; color: #7A2352; }
+.cat-ash { background: #F2F0EC; color: #495254; }
+
+.tier-openapi { background: #EDFCE9; color: #0B4F2C; border: 1px solid #C2EFC0; }
+.tier-live { background: var(--taste-accent); color: var(--taste-halo); }
+.tier-docs { background: var(--taste-surface); color: var(--taste-ink-soft); border: 1px solid var(--taste-line-strong); }
+
+.gap-mcp { background: #FEF2F2; color: #991B1B; }
+.gap-product { background: #F4F2EE; color: #4A5456; }
+.gap-auth { background: #FFF6DC; color: #8A450A; }
+.gap-beta { background: #EEF2FF; color: #3730A3; }
 
 .chk {
   width: 24px;
   height: 24px;
-  border-radius: 6px;
+  border-radius: 9999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   flex-shrink: 0;
 }
-.chk.y { background: var(--spruce-700); color: var(--verdant-300); }
-.chk.p { background: var(--amber-bg); color: var(--amber-text); border: 1.5px solid var(--amber-border); }
-.chk.n { background: #fff; color: #B8B8B8; border: 1.5px solid var(--border-strong); }
+.chk.y { background: var(--taste-accent); color: var(--taste-halo); }
+.chk.p { background: #FFF6DC; color: #8B430C; border: 1px solid #EED083; }
+.chk.n { background: var(--taste-surface); color: #B9C0C2; border: 1px solid var(--taste-line); }
 
-.matrix-wrap { overflow-x: auto; }
-.matrix th, .matrix td { padding: 10px 8px; text-align: center; font-size: 12px; }
-.matrix th:first-child, .matrix td:first-child { text-align: left; padding-left: 16px; min-width: 170px; position: sticky; left: 0; background: inherit; }
-
-.request-box {
-  background: var(--spruce-950);
-  color: #fff;
-  border-radius: 14px;
-  padding: 28px 32px;
-  margin: 32px 0 40px;
+/* Matrix */
+.matrix-scroll { overflow-x: auto; }
+table.matrix { width: 100%; border-collapse: collapse; }
+table.matrix th, table.matrix td {
+  padding: 11px 8px;
+  text-align: center;
+  border-bottom: 1px solid var(--taste-line);
+  font-size: 12px;
 }
-.request-box h2 { margin: 0 0 8px; font-size: 24px; color: #fff; }
-.request-box p { margin: 0 0 18px; color: rgba(255,255,255,0.8); max-width: 680px; }
-.req-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; align-items: end; }
-.req-form label { display: block; font-size: 12px; color: rgba(255,255,255,0.75); margin-bottom: 4px; font-weight: 600; }
+table.matrix th {
+  background: var(--taste-surface);
+  color: var(--taste-ink-soft);
+  font-weight: 600;
+  line-height: 1.3;
+}
+table.matrix th:first-child, table.matrix td:first-child {
+  text-align: left;
+  padding-left: 20px;
+  min-width: 190px;
+  position: sticky;
+  left: 0;
+  background: #FFFFFF;
+  border-right: 1px solid var(--taste-line);
+}
+table.matrix th:first-child { background: var(--taste-surface); }
+table.matrix tbody tr:hover td { background: var(--taste-surface); }
+
+/* Warm Dark Editorial Request Band (Customer.io inverse section) */
+.dark-band {
+  background: var(--taste-ink);
+  background-image: radial-gradient(rgba(199, 251, 185, 0.09) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: #FFFFFF;
+  padding: 64px 0;
+}
+.dark-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  padding: 36px 40px;
+}
+.dark-card h2 {
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 0 0 10px;
+  color: #FFFFFF;
+}
+.dark-card p {
+  color: rgba(255, 255, 255, 0.76);
+  max-width: 660px;
+  margin: 0 0 24px;
+  font-size: 16px;
+}
+.req-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.req-form label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.72);
+  margin-bottom: 6px;
+}
 .req-form input {
   width: 100%;
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid rgba(255,255,255,0.2);
-  background: rgba(255,255,255,0.08);
-  color: #fff;
-  font-size: 14px;
-}
-.req-form input::placeholder { color: rgba(255,255,255,0.45); }
-.btn-verdant {
-  background: var(--verdant-300);
-  color: var(--spruce-950);
-  border: none;
-  padding: 11px 18px;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
-}
-.btn-verdant:hover { filter: brightness(0.95); }
-
-.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
-.wf-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  padding: 11px 14px;
   border-radius: 10px;
-  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.07);
+  color: #FFFFFF;
+  font-size: 14.5px;
+  outline: none;
+}
+.req-form input:focus { border-color: var(--taste-halo); }
+.req-form input::placeholder { color: rgba(255, 255, 255, 0.42); }
+.btn-halo {
+  background: var(--taste-halo);
+  color: var(--taste-ink);
+  border: none;
+  padding: 12px 22px;
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: transform 0.18s var(--taste-ease), filter 0.18s var(--taste-ease);
+}
+.btn-halo:hover { filter: brightness(0.95); }
+
+/* Detail pages */
+.detail-hero {
+  padding: 44px 0 36px;
+  border-bottom: 1px solid var(--taste-line);
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 36px;
+}
+.wf-card {
+  background: #FFFFFF;
+  border: 1px solid var(--taste-line-strong);
+  border-radius: 12px;
+  padding: 18px 20px;
   display: flex;
-  gap: 12px;
+  gap: 14px;
+  box-shadow: var(--taste-shadow-card);
 }
-.wf-card h3 { margin: 0 0 4px; font-size: 14.5px; color: var(--spruce-900); }
-.wf-note { font-size: 13px; color: var(--text); margin: 0 0 6px; }
-.wf-receipt { font-size: 12.5px; color: var(--muted); margin: 0; border-top: 1px dashed var(--border); padding-top: 6px; }
+.wf-card h3 { margin: 0 0 5px; font-size: 15px; font-weight: 600; color: var(--taste-ink); }
+.wf-note { font-size: 13.5px; color: var(--taste-ink-mid); margin: 0 0 8px; }
+.wf-receipt {
+  font-size: 12.5px;
+  color: var(--taste-ink-soft);
+  margin: 0;
+  border-top: 1px solid var(--taste-line);
+  padding-top: 8px;
+}
+.card-preview {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--taste-line-strong);
+  display: block;
+}
 
-.meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 20px 0 24px; }
-.meta-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
-.meta-k { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
-.meta-v { font-size: 14px; font-weight: 600; color: var(--spruce-900); margin-top: 3px; word-break: break-word; }
-
-.card-preview { width: 100%; border-radius: 10px; border: 1px solid var(--border-strong); display: block; }
 footer.site-footer {
-  border-top: 1px solid var(--border);
-  padding: 24px 0 40px;
-  color: var(--muted);
-  font-size: 13px;
+  background: var(--taste-surface);
+  border-top: 1px solid var(--taste-line);
+  padding: 32px 0 44px;
+  font-size: 13.5px;
+  color: var(--taste-ink-soft);
 }
-@media (max-width: 820px) {
+
+@media (max-width: 860px) {
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
   .detail-grid { grid-template-columns: 1fr; }
   .hide-mobile { display: none; }
+  nav.primary-nav { display: none; }
+  .dark-card { padding: 26px 22px; }
 }
 `;
 
-function layout({ title, description, activeNav, rootPrefix, body }) {
+function layout({ title, description, activeNav, ogImage, body }) {
+  const ogImg = ogImage || `${SITE_URL}/cards/customerio.png`;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>${escapeHtml(title)} — MCP CEP Bench</title>
+  <title>${escapeHtml(title)} — Engagement Bench</title>
   <meta name="description" content="${escapeHtml(description)}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="${escapeHtml(title)} — Engagement Bench" />
+  <meta property="og:description" content="${escapeHtml(description)}" />
+  <meta property="og:image" content="${escapeHtml(ogImg)}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="${escapeHtml(title)} — Engagement Bench" />
+  <meta name="twitter:description" content="${escapeHtml(description)}" />
+  <meta name="twitter:image" content="${escapeHtml(ogImg)}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>${SHARED_CSS}</style>
 </head>
 <body>
-  <div class="topbar">
-    Open-source benchmark (Rubric v${rubric.version}) maintained by <a href="https://customer.io">Customer.io</a> · Every score is receipt-backed &amp; open to PRs on <a href="${REPO_URL}">GitHub</a>
+  <div class="announcement">
+    Open, receipt-backed MCP benchmark (Rubric v${rubric.version} · Docs &amp; OpenAPI audit) · Maintained by <a href="https://customer.io">Customer.io</a> · <a href="${REPO_URL}">Audit or submit a PR on GitHub →</a>
   </div>
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="${rootPrefix}index.html">
-        <span class="brand-mark">M</span>
-        <span>MCP CEP Bench</span>
+    <div class="shell header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="9" width="3" height="5" rx="1" fill="currentColor"/><rect x="6.5" y="5.5" width="3" height="8.5" rx="1" fill="currentColor"/><rect x="11" y="2" width="3" height="12" rx="1" fill="currentColor"/></svg>
+        </span>
+        <span>Engagement Bench</span>
       </a>
-      <nav>
-        <a href="${rootPrefix}index.html" class="${activeNav === 'home' ? 'active' : ''}">Leaderboard</a>
-        <a href="${rootPrefix}methodology/index.html" class="${activeNav === 'methodology' ? 'active' : ''}">Methodology</a>
-        <a href="${rootPrefix}index.html#request">Request Vendor</a>
-        <a class="btn" href="${REPO_URL}" target="_blank" rel="noopener">GitHub</a>
+      <nav class="primary-nav">
+        <a href="/" class="${activeNav === 'home' ? 'active' : ''}">Leaderboard</a>
+        <a href="/methodology" class="${activeNav === 'methodology' ? 'active' : ''}">Methodology</a>
+        <a href="/#matrix">12-Workflow Matrix</a>
+        <a href="${REPO_URL}" target="_blank" rel="noopener">GitHub</a>
       </nav>
+      <div class="header-actions">
+        <a class="btn-pill sm primary" href="/#request">Request a vendor</a>
+      </div>
     </div>
   </header>
-  <main class="container">
-    ${body}
-  </main>
+  ${body}
   <footer class="site-footer">
-    <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-      <div>MIT Licensed · Rubric v${rubric.version} · Static JSON API: <a href="${rootPrefix}api/leaderboard.json">leaderboard.json</a> · <a href="${rootPrefix}api/rubric.json">rubric.json</a></div>
-      <div>Spotted an outdated score? <a href="${REPO_URL}/issues/new?template=score-correction.yml">Open a score correction PR/issue</a></div>
+    <div class="shell" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center;">
+      <div>
+        <strong style="color:var(--taste-ink);">Engagement Bench</strong> · MIT Licensed · Rubric v${rubric.version} ·
+        JSON API: <a href="/api/leaderboard.json">leaderboard.json</a> · <a href="/api/rubric.json">rubric.json</a>
+      </div>
+      <div>
+        Think a score is wrong or outdated? <a href="${REPO_URL}/issues/new?template=score-correction.yml" style="font-weight:600;">Open a receipt-backed correction →</a>
+      </div>
     </div>
   </footer>
 </body>
@@ -467,37 +766,37 @@ function buildIndex(vendors) {
       const tier = tierLabel(v.verification_tier);
       const opsTxt = v.mcp.api_ops_count != null ? `${v.mcp.api_ops_count.toLocaleString()} ops` : `${v.mcp.tool_count ?? 0} tools`;
       return `
-      <tr class="vendor-row"
+      <tr class="vendor-row ${idx === 0 ? 'top-row' : ''}"
           data-category="${escapeHtml(v.category)}"
           data-search="${escapeHtml((v.name + ' ' + v.category + ' ' + v.mcp.architecture + ' ' + v.mcp.auth).toLowerCase())}"
           data-cep-score="${v.computed.total}"
           data-cep-pct="${v.computed.pct}"
           data-core-score="${v.computed.core_total}"
           data-core-pct="${v.computed.core_pct}">
-        <td class="rank">#${idx + 1}</td>
+        <td class="rank-num">#${idx + 1}</td>
         <td>
-          <a class="vendor-name" href="vendors/${v.slug}/index.html">${escapeHtml(v.name)}</a>
-          <div class="vendor-sub">${escapeHtml(v.mcp.architecture)}</div>
+          <a class="v-name" href="/vendors/${v.slug}">${escapeHtml(v.name)}</a>
+          <div class="v-arch">${escapeHtml(v.mcp.architecture)}</div>
         </td>
-        <td class="hide-mobile"><span class="badge cat-pill">${escapeHtml(v.category)}</span></td>
-        <td class="score-cell">
-          <div class="score-top">
+        <td class="hide-mobile"><span class="chip ${catClass(v.category)}">${escapeHtml(v.category)}</span></td>
+        <td class="score-wrap">
+          <div class="score-head">
             <span class="score-pct" data-score-pct>${v.computed.pct}%</span>
             <span class="score-frac" data-score-frac>${v.computed.total.toFixed(1)} / 12</span>
           </div>
-          <div class="bar-track"><div class="bar-fill" data-score-bar style="width:${((v.computed.total / 12) * 100).toFixed(1)}%"></div></div>
+          <div class="meter-track"><div class="meter-fill" data-score-bar style="width:${((v.computed.total / 12) * 100).toFixed(1)}%"></div></div>
         </td>
-        <td class="hide-mobile"><span class="badge ${tier.cls}">${tier.text}</span></td>
-        <td class="hide-mobile" style="font-size:13px;color:var(--muted);">${opsTxt}${v.mcp.agentic_signup ? ' · <strong style="color:var(--spruce-700);">Agent Signup</strong>' : ''}</td>
+        <td class="hide-mobile"><span class="chip ${tier.cls}">${tier.text}</span></td>
+        <td class="hide-mobile" style="font-size:13px;color:var(--taste-ink-soft);">${opsTxt}${v.mcp.agentic_signup ? ' · <strong style="color:var(--taste-accent);">Agent Signup</strong>' : ''}</td>
         <td style="text-align:right;white-space:nowrap;">
-          <a class="btn" href="vendors/${v.slug}/index.html">Receipts</a>
+          <a class="btn-soft" href="/vendors/${v.slug}">Receipts →</a>
         </td>
       </tr>`;
     })
     .join('\n');
 
   const matrixHeader = rubric.workflows
-    .map((w) => `<th title="${escapeHtml(w.title)}">${w.code}<br><span style="font-weight:500;text-transform:none;letter-spacing:0;">${escapeHtml(w.short_title)}</span></th>`)
+    .map((w) => `<th title="${escapeHtml(w.title)}"><span style="display:block;font-size:10.5px;opacity:0.7;">${w.code}</span>${escapeHtml(w.short_title)}</th>`)
     .join('');
 
   const matrixRows = vendors
@@ -511,96 +810,132 @@ function buildIndex(vendors) {
           return `<td title="${escapeHtml(w.receipt)}"><span class="chk ${cls}">${sym}</span></td>`;
         })
         .join('');
-      return `<tr><td><a href="vendors/${v.slug}/index.html" style="font-weight:700;color:var(--spruce-900);">${escapeHtml(v.name)}</a> <span style="color:var(--muted);font-size:11.5px;">(${v.computed.pct}%)</span></td>${cells}</tr>`;
+      return `<tr><td><a href="/vendors/${v.slug}" style="font-weight:600;color:var(--taste-ink);">${escapeHtml(v.name)}</a> <span style="color:var(--taste-ink-soft);font-size:11.5px;">(${v.computed.pct}%)</span></td>${cells}</tr>`;
     })
     .join('\n');
 
   const body = `
-  <section class="hero">
-    <div class="kicker">Open Benchmark · Rubric v${rubric.version}</div>
-    <h1>Which Customer Engagement Platforms Actually Work for AI Agents?</h1>
-    <p class="lead">
-      A public, receipt-backed evaluation of how many of 12 core lifecycle marketing &amp; messaging workflows an AI agent can execute end-to-end via each vendor's official MCP server. Every score links to a live OpenAPI op, MCP tool, or doc quote.
-    </p>
-    <div class="stat-row">
-      <div class="stat-card"><div class="stat-val">${vendors.length}</div><div class="stat-lbl">Platforms audited</div></div>
-      <div class="stat-card"><div class="stat-val">${openapiCount}</div><div class="stat-lbl">Direct OpenAPI-verified</div></div>
-      <div class="stat-card"><div class="stat-val">${signupCount}</div><div class="stat-lbl">Support agentic self-signup</div></div>
-      <div class="stat-card"><div class="stat-val">12</div><div class="stat-lbl">Core lifecycle workflows</div></div>
+  <div class="rail-band">
+    <div class="shell hero">
+      <div class="eyebrow-pill">
+        <span class="eyebrow-dot"></span>
+        <span>December 2026 Docs &amp; OpenAPI Audit · Rubric v${rubric.version}</span>
+      </div>
+      <h1>Which engagement platforms actually work for <em>AI agents?</em></h1>
+      <p class="lead">
+        An open, receipt-backed benchmark measuring how many of 12 core lifecycle marketing &amp; messaging workflows an AI agent can run through each vendor’s official MCP server.
+      </p>
+      <div class="hero-cta">
+        <a class="btn-pill primary" href="#leaderboard">Explore the rankings</a>
+        <a class="btn-pill outline" href="#request">Request a vendor eval</a>
+      </div>
+      <div class="hero-trust">
+        <span>✓ Every score cites a live OpenAPI op, MCP tool, or doc quote</span>
+        <span>✓ Product gaps separated from MCP gaps</span>
+        <span>✓ Open to vendor PRs</span>
+      </div>
     </div>
-  </section>
+  </div>
 
-  <section class="controls">
-    <div class="controls-top">
-      <div class="seg-toggle" role="group" aria-label="Score Mode">
-        <button type="button" class="active" data-mode="cep">Full CEP (12 workflows)</button>
-        <button type="button" data-mode="core">Messaging Core (10 workflows)</button>
+  <div class="rail-band warm">
+    <div class="shell" style="padding-top:0;padding-bottom:0;">
+      <div class="stat-grid">
+        <div class="stat-cell"><div class="num">${vendors.length}</div><div class="lbl">Platforms evaluated</div></div>
+        <div class="stat-cell"><div class="num">${openapiCount}</div><div class="lbl">Direct OpenAPI-verified</div></div>
+        <div class="stat-cell"><div class="num">${signupCount}</div><div class="lbl">Support agentic signup</div></div>
+        <div class="stat-cell"><div class="num">12</div><div class="lbl">Core lifecycle workflows</div></div>
       </div>
-      <input id="searchInput" class="search-input" type="search" placeholder="Filter vendor, architecture, OAuth..." />
     </div>
-    <div class="pills" id="categoryPills">
-      ${categories.map((c, i) => `<button type="button" class="pill ${i === 0 ? 'active' : ''}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}
+  </div>
+
+  <main class="shell">
+    <section id="leaderboard">
+      <div class="section-head">
+        <span class="section-tag">Leaderboard</span>
+        <h2>Compare official MCP readiness. <span class="muted">Switch between full CEP (12) and messaging-only (10).</span></h2>
+      </div>
+
+      <div class="window-frame">
+        <div class="window-toolbar">
+          <div class="toolbar-row">
+            <div class="seg-control" role="group" aria-label="Score Mode">
+              <button type="button" class="active" data-mode="cep">Full CEP (12 workflows)</button>
+              <button type="button" data-mode="core">Messaging Core (10 workflows)</button>
+            </div>
+            <input id="searchInput" class="search-box" type="search" placeholder="Search vendor, OAuth, architecture..." />
+          </div>
+          <div class="filter-pills" id="categoryPills">
+            ${categories.map((c, i) => `<button type="button" class="fpill ${i === 0 ? 'active' : ''}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="bench">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Platform</th>
+                <th class="hide-mobile">Category</th>
+                <th>Rubric Score</th>
+                <th class="hide-mobile">Verification</th>
+                <th class="hide-mobile">Surface</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="leaderboardBody">
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="matrix" style="padding-bottom:56px;">
+      <div class="section-head" style="padding-top:16px;">
+        <span class="section-tag">Audit Matrix</span>
+        <h2>Inspect every workflow cell. <span class="muted">Hover any badge for its exact receipt or click a vendor for full evidence.</span></h2>
+      </div>
+      <div class="window-frame matrix-scroll" style="margin-bottom:0;">
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>Vendor</th>
+              ${matrixHeader}
+            </tr>
+          </thead>
+          <tbody>
+            ${matrixRows}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <section class="dark-band" id="request">
+    <div class="shell">
+      <div class="dark-card">
+        <h2>Ask us to benchmark another vendor</h2>
+        <p>
+          Enter any customer engagement, email, SMS, or messaging platform domain. We’ll open a structured evaluation request on GitHub where our automated workflow probes its OpenAPI spec and MCP discovery endpoints and opens a draft scorecard PR.
+        </p>
+        <form class="req-form" id="requestForm">
+          <div>
+            <label for="reqDomain">Vendor Domain *</label>
+            <input id="reqDomain" required placeholder="e.g. resend.com" />
+          </div>
+          <div>
+            <label for="reqMcp">MCP Server URL (optional)</label>
+            <input id="reqMcp" placeholder="https://mcp.example.com/mcp" />
+          </div>
+          <div>
+            <label for="reqOpenApi">OpenAPI Spec URL (optional)</label>
+            <input id="reqOpenApi" placeholder="https://api.example.com/openapi.json" />
+          </div>
+          <div>
+            <button class="btn-halo" type="submit">Request Eval on GitHub →</button>
+          </div>
+        </form>
+      </div>
     </div>
-  </section>
-
-  <section class="panel">
-    <table>
-      <thead>
-        <tr>
-          <th>Rank</th>
-          <th>Platform</th>
-          <th class="hide-mobile">Category</th>
-          <th>MCP Readiness</th>
-          <th class="hide-mobile">Verification</th>
-          <th class="hide-mobile">Surface</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody id="leaderboardBody">
-        ${rowsHtml}
-      </tbody>
-    </table>
-  </section>
-
-  <section style="margin-top:32px;">
-    <h2 style="margin:0 0 12px;font-size:20px;color:var(--spruce-900);">12-Workflow Audit Matrix</h2>
-    <div class="panel matrix-wrap">
-      <table class="matrix">
-        <thead>
-          <tr>
-            <th>Vendor</th>
-            ${matrixHeader}
-          </tr>
-        </thead>
-        <tbody>
-          ${matrixRows}
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="request-box" id="request">
-    <h2>Request a Vendor Evaluation</h2>
-    <p>
-      Want us to benchmark another CEP, email/SMS API, or martech MCP server? Enter the domain below to open a pre-filled evaluation issue on GitHub — our automated workflow probes its OpenAPI spec &amp; MCP metadata and opens a draft scorecard PR.
-    </p>
-    <form class="req-form" id="requestForm">
-      <div>
-        <label for="reqDomain">Vendor Domain *</label>
-        <input id="reqDomain" required placeholder="e.g. resend.com" />
-      </div>
-      <div>
-        <label for="reqMcp">MCP Server URL (optional)</label>
-        <input id="reqMcp" placeholder="https://mcp.example.com/mcp" />
-      </div>
-      <div>
-        <label for="reqOpenApi">OpenAPI Spec URL (optional)</label>
-        <input id="reqOpenApi" placeholder="https://api.example.com/openapi.json" />
-      </div>
-      <div>
-        <button class="btn-verdant" type="submit">Request Eval on GitHub →</button>
-      </div>
-    </form>
   </section>
 
   <script>
@@ -626,7 +961,7 @@ function buildIndex(vendors) {
           return sb - sa;
         });
         visible.forEach((r, i) => {
-          r.querySelector('.rank').textContent = '#' + (i + 1);
+          r.querySelector('.rank-num').textContent = '#' + (i + 1);
           const score = parseFloat(currentMode === 'cep' ? r.dataset.cepScore : r.dataset.coreScore);
           const denom = currentMode === 'cep' ? 12 : 10;
           const pct = currentMode === 'cep' ? r.dataset.cepPct : r.dataset.corePct;
@@ -637,18 +972,18 @@ function buildIndex(vendors) {
         });
       }
 
-      document.querySelectorAll('.seg-toggle button').forEach((btn) => {
+      document.querySelectorAll('.seg-control button').forEach((btn) => {
         btn.addEventListener('click', () => {
-          document.querySelectorAll('.seg-toggle button').forEach((b) => b.classList.remove('active'));
+          document.querySelectorAll('.seg-control button').forEach((b) => b.classList.remove('active'));
           btn.classList.add('active');
           currentMode = btn.dataset.mode;
           apply();
         });
       });
 
-      document.querySelectorAll('#categoryPills .pill').forEach((pill) => {
+      document.querySelectorAll('#categoryPills .fpill').forEach((pill) => {
         pill.addEventListener('click', () => {
-          document.querySelectorAll('#categoryPills .pill').forEach((p) => p.classList.remove('active'));
+          document.querySelectorAll('#categoryPills .fpill').forEach((p) => p.classList.remove('active'));
           pill.classList.add('active');
           currentCat = pill.dataset.cat;
           apply();
@@ -675,10 +1010,9 @@ function buildIndex(vendors) {
   </script>`;
 
   return layout({
-    title: 'Leaderboard',
-    description: 'Open, receipt-backed MCP readiness benchmark for Customer Engagement & Messaging Platforms.',
+    title: 'MCP Readiness Benchmark for Customer Engagement Platforms',
+    description: 'Open, receipt-backed benchmark evaluating how well Customer Engagement & Messaging Platforms work for AI agents via MCP.',
     activeNav: 'home',
-    rootPrefix: '',
     body,
   });
 }
@@ -699,7 +1033,7 @@ function buildVendorPage(v) {
         <div style="flex:1;min-width:0;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
             <h3>${meta.code}. ${escapeHtml(meta.title)}</h3>
-            ${gb ? `<span class="badge ${gb.cls}">${gb.text}</span>` : ''}
+            ${gb ? `<span class="chip ${gb.cls}">${gb.text}</span>` : ''}
           </div>
           <p class="wf-note">${w.note}</p>
           <p class="wf-receipt"><strong>Receipt:</strong> ${escapeHtml(w.receipt)}${w.source_url ? ` · <a href="${escapeHtml(w.source_url)}" target="_blank" rel="noopener">Source ↗</a>` : ''}</p>
@@ -714,89 +1048,95 @@ function buildVendorPage(v) {
     vendor: v.slug,
   }).toString();
 
-  const badgeMd = `[![MCP Readiness](https://raw.githubusercontent.com/customerio/mcp-cep-bench/main/vendors/${v.slug}/badge.svg)](${REPO_URL}/tree/main/vendors/${v.slug})`;
+  const badgeMd = `[![MCP Readiness](${SITE_URL}/badges/${v.slug}.svg)](${SITE_URL}/vendors/${v.slug})`;
 
   const body = `
-  <section class="hero" style="padding-bottom:16px;">
-    <div style="margin-bottom:14px;font-size:13.5px;"><a href="../../index.html">← Back to Leaderboard</a></div>
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;">
-      <div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
-          <span class="badge ${tier.cls}">${tier.text}</span>
-          <span class="badge cat-pill">${escapeHtml(v.category)}</span>
-          <span style="font-size:12.5px;color:var(--muted);">Audited ${v.audited_at} · Rubric v${v.rubric_version}</span>
+  <div class="rail-band warm">
+    <div class="shell detail-hero" style="border-bottom:none;">
+      <div style="margin-bottom:16px;font-size:13.5px;font-weight:600;"><a href="/">← All platforms</a></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;">
+        <div style="max-width:740px;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+            <span class="chip ${tier.cls}">${tier.text}</span>
+            <span class="chip ${catClass(v.category)}">${escapeHtml(v.category)}</span>
+            <span style="font-size:13px;color:var(--taste-ink-soft);">Audited ${v.audited_at} · Rubric v${v.rubric_version} (docs/OpenAPI surface)</span>
+          </div>
+          <h1 style="font-size:clamp(34px,4.5vw,52px);font-weight:500;letter-spacing:-0.025em;line-height:1.06;margin:0 0 12px;">${escapeHtml(v.name)}</h1>
+          <p style="font-size:16.5px;color:var(--taste-ink-soft);margin:0;">${v.mcp.subtitle}</p>
         </div>
-        <h1>${escapeHtml(v.name)}</h1>
-        <p class="lead" style="margin-bottom:12px;">${v.mcp.subtitle}</p>
+        <div style="background:var(--taste-ink);color:#FFFFFF;padding:20px 28px;border-radius:14px;text-align:right;min-width:224px;box-shadow:var(--taste-shadow-card);">
+          <div style="font-size:48px;font-weight:700;line-height:1;color:var(--taste-halo);font-variant-numeric:tabular-nums;">${v.computed.pct}%</div>
+          <div style="font-size:13.5px;color:rgba(255,255,255,0.88);margin-top:6px;font-weight:600;">${v.computed.total.toFixed(1)} / 12 rubric workflows</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.62);margin-top:2px;">Messaging Core: ${v.computed.core_pct}% (${v.computed.core_total.toFixed(1)} / 10)</div>
+        </div>
       </div>
-      <div style="background:var(--spruce-950);color:#fff;padding:18px 26px;border-radius:12px;text-align:right;min-width:210px;">
-        <div style="font-size:44px;font-weight:800;line-height:1;color:var(--verdant-300);">${v.computed.pct}%</div>
-        <div style="font-size:13.5px;color:rgba(255,255,255,0.85);margin-top:4px;">${v.computed.total.toFixed(1)} / 12 CEP workflows</div>
-        <div style="font-size:12px;color:rgba(255,255,255,0.6);margin-top:2px;">Messaging Core: ${v.computed.core_pct}% (${v.computed.core_total.toFixed(1)} / 10)</div>
+      <div class="meter-track" style="height:10px;margin-top:24px;background:rgba(8,36,40,0.08);"><div class="meter-fill" style="width:${((v.computed.total / 12) * 100).toFixed(1)}%"></div></div>
+    </div>
+  </div>
+
+  <div class="rail-band">
+    <div class="shell" style="padding-top:0;padding-bottom:0;">
+      <div class="stat-grid">
+        <div class="stat-cell"><div class="lbl" style="margin-top:0;margin-bottom:4px;font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:0.05em;">MCP Status</div><div style="font-size:15px;font-weight:600;">${escapeHtml(v.mcp.status)}</div></div>
+        <div class="stat-cell"><div class="lbl" style="margin-top:0;margin-bottom:4px;font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:0.05em;">Endpoint</div><div style="font-size:14px;font-weight:600;word-break:break-word;">${v.mcp.endpoint ? `<code>${escapeHtml(v.mcp.endpoint)}</code>` : 'Not publicly listed'}</div></div>
+        <div class="stat-cell"><div class="lbl" style="margin-top:0;margin-bottom:4px;font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:0.05em;">Auth &amp; Scopes</div><div style="font-size:14px;font-weight:600;">${escapeHtml(v.mcp.auth)}</div></div>
+        <div class="stat-cell"><div class="lbl" style="margin-top:0;margin-bottom:4px;font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:0.05em;">Ecosystem</div><div style="font-size:14px;font-weight:600;">Signup: ${v.mcp.agentic_signup ? 'Yes' : 'No'} · CLI: ${v.mcp.has_cli ? 'Yes' : 'No'} · llms.txt: ${v.mcp.has_llms_txt ? 'Yes' : 'No'}</div></div>
       </div>
     </div>
-    <div class="bar-track" style="height:10px;margin:14px 0 0;"><div class="bar-fill" style="width:${((v.computed.total / 12) * 100).toFixed(1)}%"></div></div>
-  </section>
+  </div>
 
-  <section class="meta-grid">
-    <div class="meta-item"><div class="meta-k">MCP Status</div><div class="meta-v">${escapeHtml(v.mcp.status)}</div></div>
-    <div class="meta-item"><div class="meta-k">Endpoint</div><div class="meta-v">${v.mcp.endpoint ? `<code>${escapeHtml(v.mcp.endpoint)}</code>` : 'Not publicly listed'}</div></div>
-    <div class="meta-item"><div class="meta-k">Auth &amp; Scopes</div><div class="meta-v">${escapeHtml(v.mcp.auth)}</div></div>
-    <div class="meta-item"><div class="meta-k">Agentic Self-Signup</div><div class="meta-v">${v.mcp.agentic_signup ? 'Yes' : 'No'} · CLI: ${v.mcp.has_cli ? 'Yes' : 'No'} · llms.txt: ${v.mcp.has_llms_txt ? 'Yes' : 'No'}</div></div>
-  </section>
-
-  <section class="panel" style="padding:16px 20px;border-left:4px solid var(--spruce-700);">
-    <strong>Takeaway:</strong> ${v.summary.takeaway}
-  </section>
-
-  <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:24px;">
-    <div class="panel" style="padding:16px 20px;margin-bottom:0;">
-      <h2 style="margin:0 0 10px;font-size:15px;">Strengths</h2>
-      <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--text);">
-        ${v.summary.strengths.map((s) => `<li style="margin-bottom:6px;">${escapeHtml(s)}</li>`).join('')}
-      </ul>
+  <main class="shell" style="padding-top:36px;padding-bottom:56px;">
+    <div style="background:var(--taste-surface);border:1px solid var(--taste-line-strong);border-left:4px solid var(--taste-accent);border-radius:12px;padding:18px 22px;margin-bottom:24px;font-size:15px;">
+      <strong>Editorial Takeaway:</strong> ${v.summary.takeaway}
     </div>
-    <div class="panel" style="padding:16px 20px;margin-bottom:0;">
-      <h2 style="margin:0 0 10px;font-size:15px;">Key Gaps</h2>
-      <ul style="margin:0;padding-left:18px;font-size:13.5px;color:var(--text);">
-        ${v.summary.gaps.map((g) => `<li style="margin-bottom:6px;">${escapeHtml(g)}</li>`).join('')}
-      </ul>
-    </div>
-  </section>
 
-  <section>
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-      <h2 style="margin:0;font-size:20px;">12-Workflow Audit Receipts</h2>
-      <a class="btn" href="${REPO_URL}/issues/new?${disputeParams}" target="_blank" rel="noopener">Dispute or Update This Score →</a>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-bottom:36px;">
+      <div style="background:#FFFFFF;border:1px solid var(--taste-line-strong);border-radius:12px;padding:20px 24px;box-shadow:var(--taste-shadow-card);">
+        <h2 style="margin:0 0 12px;font-size:15.5px;color:var(--taste-ink);">Strengths</h2>
+        <ul style="margin:0;padding-left:18px;font-size:14px;color:var(--taste-ink-mid);">
+          ${v.summary.strengths.map((s) => `<li style="margin-bottom:7px;">${escapeHtml(s)}</li>`).join('')}
+        </ul>
+      </div>
+      <div style="background:#FFFFFF;border:1px solid var(--taste-line-strong);border-radius:12px;padding:20px 24px;box-shadow:var(--taste-shadow-card);">
+        <h2 style="margin:0 0 12px;font-size:15.5px;color:var(--taste-ink);">Key Gaps</h2>
+        <ul style="margin:0;padding-left:18px;font-size:14px;color:var(--taste-ink-mid);">
+          ${v.summary.gaps.map((g) => `<li style="margin-bottom:7px;">${escapeHtml(g)}</li>`).join('')}
+        </ul>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+      <h2 style="margin:0;font-size:24px;font-weight:500;letter-spacing:-0.02em;">12-Workflow Audit Receipts</h2>
+      <a class="btn-soft" href="${REPO_URL}/issues/new?${disputeParams}" target="_blank" rel="noopener">Dispute or update this score →</a>
     </div>
     <div class="detail-grid">
       ${workflowsHtml}
     </div>
-  </section>
 
-  <section class="panel" style="padding:20px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
-      <div>
-        <h2 style="margin:0 0 4px;font-size:18px;">Shareable Scorecard &amp; Badge</h2>
-        <div style="font-size:13px;color:var(--muted);">Auto-rendered from <code>vendors/${v.slug}/scorecard.json</code></div>
+    <div class="window-frame" style="padding:24px 28px;margin-bottom:0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:18px;">
+        <div>
+          <h2 style="margin:0 0 4px;font-size:20px;font-weight:600;">Shareable Scorecard &amp; README Badge</h2>
+          <div style="font-size:13.5px;color:var(--taste-ink-soft);">Auto-rendered 2× Retina PNG from <code>vendors/${v.slug}/scorecard.json</code></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          ${v.computed.has_card_png ? `<a class="btn-pill sm primary" href="/cards/${v.slug}.png" download="${v.slug}-mcp-scorecard.png">Download 2× PNG</a>` : ''}
+          <a class="btn-soft" href="/api/vendors/${v.slug}.json">Raw JSON</a>
+        </div>
       </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        ${v.computed.has_card_png ? `<a class="btn btn-primary" href="../../cards/${v.slug}.png" download="${v.slug}-mcp-scorecard.png">Download 2× PNG</a>` : ''}
-        <a class="btn" href="../../api/vendors/${v.slug}.json">Raw JSON</a>
+      ${v.computed.has_card_png ? `<img class="card-preview" src="/cards/${v.slug}.png" alt="${escapeHtml(v.name)} MCP Readiness Scorecard" />` : ''}
+      <div style="margin-top:16px;font-size:13px;color:var(--taste-ink-soft);">
+        <strong>Embed Badge in README:</strong>
+        <pre style="margin:8px 0 0;padding:12px 14px;background:var(--taste-surface);border:1px solid var(--taste-line-strong);border-radius:10px;overflow-x:auto;"><code>${escapeHtml(badgeMd)}</code></pre>
       </div>
     </div>
-    ${v.computed.has_card_png ? `<img class="card-preview" src="../../cards/${v.slug}.png" alt="${escapeHtml(v.name)} MCP Readiness Scorecard" />` : ''}
-    <div style="margin-top:14px;font-size:12.5px;color:var(--muted);">
-      <strong>README Badge Markdown:</strong>
-      <pre style="margin:6px 0 0;padding:10px 12px;background:var(--surface-alt);border:1px solid var(--border);border-radius:8px;overflow-x:auto;"><code>${escapeHtml(badgeMd)}</code></pre>
-    </div>
-  </section>`;
+  </main>`;
 
   return layout({
     title: `${v.name} (${v.computed.pct}%)`,
-    description: `${v.name} MCP Readiness Scorecard: ${v.computed.pct}% (${v.computed.total.toFixed(1)}/12 workflows).`,
+    description: `${v.name} scored ${v.computed.pct}% (${v.computed.total.toFixed(1)}/12 workflows) on Engagement Bench Rubric v${v.rubric_version}.`,
     activeNav: '',
-    rootPrefix: '../../',
+    ogImage: `${SITE_URL}/cards/${v.slug}.png`,
     body,
   });
 }
@@ -806,64 +1146,68 @@ function buildMethodologyPage() {
     .map(
       (w) => `
     <tr>
-      <td style="font-weight:700;white-space:nowrap;">${w.code}. ${escapeHtml(w.title)}${w.messaging_core ? '' : ' <span class="badge cat-pill" style="margin-left:4px;">CEP Ext</span>'}</td>
-      <td style="font-size:13px;">${escapeHtml(w.criteria.full)}</td>
-      <td style="font-size:13px;">${escapeHtml(w.criteria.partial)}</td>
-      <td style="font-size:13px;color:var(--muted);">${escapeHtml(w.criteria.none)}</td>
+      <td style="font-weight:600;white-space:nowrap;color:var(--taste-ink);">${w.code}. ${escapeHtml(w.title)}${w.messaging_core ? '' : ' <span class="chip cat-ash" style="margin-left:6px;">CEP Ext</span>'}</td>
+      <td style="font-size:13.5px;color:var(--taste-ink-mid);">${escapeHtml(w.criteria.full)}</td>
+      <td style="font-size:13.5px;color:var(--taste-ink-mid);">${escapeHtml(w.criteria.partial)}</td>
+      <td style="font-size:13.5px;color:var(--taste-ink-soft);">${escapeHtml(w.criteria.none)}</td>
     </tr>`
     )
     .join('\n');
 
   const body = `
-  <section class="hero">
-    <div class="kicker">Rubric v${rubric.version} · Published ${rubric.published_at}</div>
-    <h1>Methodology &amp; Scoring Rubric</h1>
-    <p class="lead">${escapeHtml(rubric.description)}</p>
-  </section>
-
-  <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:26px;">
-    <div class="panel" style="padding:16px 18px;margin-bottom:0;">
-      <h3 style="margin:0 0 6px;">Full (1.0) · <span class="chk y" style="vertical-align:middle;">✓</span></h3>
-      <p style="margin:0;font-size:13.5px;color:var(--muted);">${escapeHtml(rubric.scoring.full.definition)}</p>
+  <div class="rail-band warm">
+    <div class="shell hero" style="text-align:left;padding:52px 0 42px;">
+      <div class="eyebrow-pill"><span class="eyebrow-dot"></span><span>Rubric v${rubric.version} · Published ${rubric.published_at}</span></div>
+      <h1 style="margin:0 0 14px;max-width:780px;">Methodology &amp; <em>Scoring Rubric</em></h1>
+      <p class="lead" style="margin:0;">${escapeHtml(rubric.description)} Scores reflect docs &amp; OpenAPI surface audits unless explicitly badged as <strong>Live E2E Verified</strong>.</p>
     </div>
-    <div class="panel" style="padding:16px 18px;margin-bottom:0;">
-      <h3 style="margin:0 0 6px;">Partial (0.5) · <span class="chk p" style="vertical-align:middle;">◐</span></h3>
-      <p style="margin:0;font-size:13.5px;color:var(--muted);">${escapeHtml(rubric.scoring.partial.definition)}</p>
-    </div>
-    <div class="panel" style="padding:16px 18px;margin-bottom:0;">
-      <h3 style="margin:0 0 6px;">None (0.0) · <span class="chk n" style="vertical-align:middle;">–</span></h3>
-      <p style="margin:0;font-size:13.5px;color:var(--muted);">${escapeHtml(rubric.scoring.none.definition)}</p>
-    </div>
-  </section>
+  </div>
 
-  <section class="panel" style="overflow-x:auto;">
-    <table>
-      <thead>
-        <tr>
-          <th style="min-width:220px;">Workflow</th>
-          <th>Full (1.0)</th>
-          <th>Partial (0.5)</th>
-          <th>None (0.0)</th>
-        </tr>
-      </thead>
-      <tbody>${wfRows}</tbody>
-    </table>
-  </section>
+  <main class="shell" style="padding-top:36px;padding-bottom:64px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-bottom:32px;">
+      <div style="background:#FFFFFF;border:1px solid var(--taste-line-strong);border-radius:12px;padding:20px 22px;box-shadow:var(--taste-shadow-card);">
+        <h3 style="margin:0 0 8px;display:flex;align-items:center;gap:8px;"><span class="chk y">✓</span> Full (1.0)</h3>
+        <p style="margin:0;font-size:14px;color:var(--taste-ink-soft);">${escapeHtml(rubric.scoring.full.definition)}</p>
+      </div>
+      <div style="background:#FFFFFF;border:1px solid var(--taste-line-strong);border-radius:12px;padding:20px 22px;box-shadow:var(--taste-shadow-card);">
+        <h3 style="margin:0 0 8px;display:flex;align-items:center;gap:8px;"><span class="chk p">◐</span> Partial (0.5)</h3>
+        <p style="margin:0;font-size:14px;color:var(--taste-ink-soft);">${escapeHtml(rubric.scoring.partial.definition)}</p>
+      </div>
+      <div style="background:#FFFFFF;border:1px solid var(--taste-line-strong);border-radius:12px;padding:20px 22px;box-shadow:var(--taste-shadow-card);">
+        <h3 style="margin:0 0 8px;display:flex;align-items:center;gap:8px;"><span class="chk n">–</span> None (0.0)</h3>
+        <p style="margin:0;font-size:14px;color:var(--taste-ink-soft);">${escapeHtml(rubric.scoring.none.definition)}</p>
+      </div>
+    </div>
 
-  <section class="panel" style="padding:20px 24px;">
-    <h2 style="margin:0 0 10px;font-size:18px;">Run the Benchmark Locally or Submit a Correction</h2>
-    <pre style="margin:0;padding:14px;background:var(--spruce-950);color:var(--verdant-300);border-radius:8px;overflow-x:auto;font-size:13px;">git clone ${REPO_URL}.git
+    <div class="window-frame" style="overflow-x:auto;">
+      <table class="bench">
+        <thead>
+          <tr>
+            <th style="min-width:240px;">Workflow</th>
+            <th>Full (1.0)</th>
+            <th>Partial (0.5)</th>
+            <th>None (0.0)</th>
+          </tr>
+        </thead>
+        <tbody>${wfRows}</tbody>
+      </table>
+    </div>
+
+    <div class="dark-card" style="background:var(--taste-ink);color:#FFFFFF;">
+      <h2 style="font-size:24px;">Run the discovery probe or submit a PR</h2>
+      <p style="margin-bottom:16px;">Zero npm dependencies — runs on Node 20+. Probe any domain's MCP server card, OAuth metadata, and OpenAPI spec locally:</p>
+      <pre style="margin:0;padding:16px 18px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);color:var(--taste-halo);border-radius:10px;overflow-x:auto;font-size:13.5px;">git clone ${REPO_URL}.git
 cd mcp-cep-bench
 node eval/discover.mjs unitpost.com --write
 npm run validate
 npm run build</pre>
-  </section>`;
+    </div>
+  </main>`;
 
   return layout({
-    title: 'Methodology',
+    title: 'Methodology & Rubric',
     description: 'Rubric v1.0.0 criteria for scoring MCP readiness across 12 lifecycle marketing workflows.',
     activeNav: 'methodology',
-    rootPrefix: '../',
     body,
   });
 }
@@ -877,7 +1221,6 @@ function main() {
   fs.mkdirSync(path.join(DIST, 'methodology'), { recursive: true });
   fs.mkdirSync(path.join(DIST, 'api', 'vendors'), { recursive: true });
 
-  // Copy cards & badges + write vendor pages & static JSON API
   for (const v of vendors) {
     const srcDir = path.join(ROOT, 'vendors', v.slug);
     if (v.computed.has_card_png) {
@@ -900,6 +1243,7 @@ function main() {
     path.join(DIST, 'api', 'leaderboard.json'),
     JSON.stringify(
       {
+        site: SITE_URL,
         generated_at: new Date().toISOString(),
         rubric_version: rubric.version,
         vendors: vendors.map((v) => ({
@@ -924,7 +1268,7 @@ function main() {
     ) + '\n'
   );
 
-  console.log(`Built static site in site/dist/ (${vendors.length} vendors + methodology + JSON API).`);
+  console.log(`Built Engagement Bench site in site/dist/ (${vendors.length} vendors + methodology + JSON API).`);
 }
 
 main();

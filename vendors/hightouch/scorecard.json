@@ -21,18 +21,18 @@
     "docs_urls": [
       "https://hightouch.com/docs"
     ],
-    "subtitle": "Workspace MCP (<strong>~22 tools</strong>) + Docs MCP · Warehouse-Native CDP &amp; Reverse ETL",
+    "subtitle": "Workspace MCP (<strong>~22 tools</strong>) + Docs MCP · External MCP sending not verified",
     "source_label": "Audited Dec 4, 2026 against Hightouch Workspace MCP (~22 tools) &amp; Docs MCP"
   },
   "summary": {
-    "takeaway": "Strong composable CDP &amp; Reverse ETL MCP for warehouse models, Customer Studio audiences, sources, destinations, and sync triggers — but intentionally zero native email, SMS, push, or in-app sending (it syncs into downstream CEPs).",
+    "takeaway": "Strong composable CDP &amp; Reverse ETL MCP for warehouse models, Customer Studio audiences, sources, destinations, and sync triggers (3.5/12 = 29% across #01, #02, #03, #09, #12). While Hightouch does send natively in product, external MCP sending was not verified in official MCP docs.",
     "strengths": [
       "Clean ~22-tool Workspace MCP covering warehouse models, Reverse ETL syncs, sources, destinations, and Customer Studio audiences",
       "Pairs cleanly with warehouse-native AI Decisioning workflows",
       "Dedicated read-only Docs MCP (docs.hightouch.com/mcp)"
     ],
     "gaps": [
-      "Zero native messaging channels (no email, SMS, push, in-app, broadcasts, journeys, or transactional sends — requires a downstream CEP)",
+      "External MCP sending not verified (Hightouch does send natively in product, but sending tools were not verified in its external MCP server)",
       "No native message delivery or email/SMS engagement analytics",
       "No sending domain or messaging webhook configuration"
     ]
@@ -65,41 +65,41 @@
     {
       "id": 4,
       "score": 0.0,
-      "gap_type": "product_gap",
-      "note": "No native one-time email/SMS/push broadcast authoring",
-      "receipt": "Hightouch syncs audiences to downstream CEPs rather than authoring native broadcasts.",
+      "gap_type": "mcp_gap",
+      "note": "External MCP campaign authoring/sending not verified",
+      "receipt": "Hightouch does support native sending in product, but external MCP broadcast authoring was not verified in official MCP docs.",
       "source_url": "https://hightouch.com/docs"
     },
     {
       "id": 5,
       "score": 0.0,
-      "gap_type": "product_gap",
-      "note": "No native campaign send or scheduling",
-      "receipt": "Does not send or schedule messages directly.",
+      "gap_type": "mcp_gap",
+      "note": "External MCP sending not verified (Hightouch does send natively)",
+      "receipt": "Hightouch does send natively in product, but live campaign send/schedule execution via its external MCP server was not verified.",
       "source_url": "https://hightouch.com/docs"
     },
     {
       "id": 6,
       "score": 0.0,
-      "gap_type": "product_gap",
-      "note": "No native multi-step messaging journey builder in MCP",
-      "receipt": "Orchestrates audience syncs rather than multi-step messaging canvases via MCP.",
+      "gap_type": "mcp_gap",
+      "note": "External MCP multi-step journey authoring not verified",
+      "receipt": "External MCP messaging journey creation/editing was not verified in official MCP docs.",
       "source_url": "https://hightouch.com/docs"
     },
     {
       "id": 7,
       "score": 0.0,
-      "gap_type": "product_gap",
-      "note": "No native messaging journey publishing",
-      "receipt": "No live messaging journey activation tools.",
+      "gap_type": "mcp_gap",
+      "note": "External MCP journey activation not verified",
+      "receipt": "External MCP live messaging journey activation was not verified in official MCP docs.",
       "source_url": "https://hightouch.com/docs"
     },
     {
       "id": 8,
       "score": 0.0,
-      "gap_type": "product_gap",
-      "note": "No transactional messaging delivery",
-      "receipt": "Hightouch is a Composable CDP / Reverse ETL platform, not a transactional messaging provider.",
+      "gap_type": "mcp_gap",
+      "note": "External MCP transactional sending not verified",
+      "receipt": "External MCP transactional message sending was not verified in official MCP docs.",
       "source_url": "https://hightouch.com/docs"
     },
     {

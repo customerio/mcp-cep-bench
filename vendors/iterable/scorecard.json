@@ -21,11 +21,11 @@
     "docs_urls": [
       "https://support.iterable.com/"
     ],
-    "subtitle": "Local Beta MCP (Hosted in Trial) · <strong>~100–116 tools</strong> · Static API Key",
+    "subtitle": "Hosted MCP (stages journeys &amp; blast scheduling; launch unverified) + Local Beta",
     "source_label": "Audited Dec 4, 2026 against Iterable local beta MCP server (~100–116 tools; hosted trial)"
   },
   "summary": {
-    "takeaway": "Wide surface ambition (~100–116 tools touching profiles, lists, templates, campaigns, journeys, transactional sends, and analytics), but currently capped at Partial across the board because it ships primarily as a local API-key beta while hosted OAuth remains in trial.",
+    "takeaway": "Wide surface ambition (~100–116 tools). Iterable's hosted MCP documents building and staging journeys and, with send access, scheduling a one-time blast — but launching a live journey via MCP is not documented/verified, and broader coverage relies on local API-key beta.",
     "strengths": [
       "Broad functional ambition spanning profiles, lists, templates, campaigns, journeys, and transactional endpoints",
       "Covers multi-channel marketing concepts natively"
@@ -73,24 +73,24 @@
       "id": 5,
       "score": 0.5,
       "gap_type": "beta_or_limited",
-      "note": "Campaign trigger &amp; schedule tools in local beta without GA guardrails",
-      "receipt": "Campaign trigger endpoints exist in local beta without GA hosted OAuth send gating.",
+      "note": "Hosted MCP documents scheduling a one-time blast (with send access)",
+      "receipt": "Iterable's hosted MCP documents scheduling a one-time blast when send access is granted; local beta uses API keys.",
       "source_url": "https://support.iterable.com/"
     },
     {
       "id": 6,
       "score": 0.5,
       "gap_type": "beta_or_limited",
-      "note": "Journey inspection &amp; partial workflow tools in local beta",
-      "receipt": "Journey listing/triggering exposed in local beta; full canvas editing remains UI-bound.",
+      "note": "Hosted MCP documents building &amp; staging journeys (not live launch)",
+      "receipt": "Iterable's hosted MCP documentation covers building and staging journeys, while full GA activation remains separate.",
       "source_url": "https://support.iterable.com/"
     },
     {
       "id": 7,
-      "score": 0.5,
-      "gap_type": "beta_or_limited",
-      "note": "Limited journey trigger/lifecycle actions in local beta",
-      "receipt": "Beta-stage journey lifecycle controls without GA hosted activation workflow.",
+      "score": 0.0,
+      "gap_type": "mcp_gap",
+      "note": "Launching/activating a live journey via MCP is not verified",
+      "receipt": "Hosted MCP documents building/staging journeys and scheduling one-time blasts (with send access), which is not the same as launching a live journey.",
       "source_url": "https://support.iterable.com/"
     },
     {

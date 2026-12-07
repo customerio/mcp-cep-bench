@@ -1,6 +1,9 @@
-# MCP CEP Bench
+# Engagement Bench (`engagementbench.com`)
 
 An open, receipt-backed benchmark measuring how many of **12 core lifecycle marketing & messaging workflows** an AI agent can execute end-to-end through each Customer Engagement Platform's official [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server.
+
+- **Live site:** https://engagementbench.com
+- **Rubric:** [rubric/v1.json](rubric/v1.json) (docs & OpenAPI surface audit unless explicitly badged *Live E2E Verified*)
 
 > **Transparency:** Sponsored and maintained by [Customer.io](https://customer.io). Every score in this repository must cite a verifiable artifact (live OpenAPI operation, MCP tool definition, OAuth discovery metadata, or official documentation quote). **Pull requests and score corrections from any vendor or community member are welcome.**
 
@@ -18,7 +21,7 @@ An open, receipt-backed benchmark measuring how many of **12 core lifecycle mark
 | 6 | **[Klaviyo](vendors/klaviyo/scorecard.json)** | Full CEP | **50%** (6.0) | 60% | Docs Audited | [PNG](vendors/klaviyo/card.png) |
 | 7 | **[Loops.so](vendors/loops/scorecard.json)** | Email-only | **50%** (6.0) | 60% | OpenAPI Verified | [PNG](vendors/loops/card.png) |
 | 8 | **[Braze](vendors/braze/scorecard.json)** | Full CEP | **42%** (5.0) | 50% | Docs Audited | [PNG](vendors/braze/card.png) |
-| 9 | **[Iterable](vendors/iterable/scorecard.json)** | Full CEP | **42%** (5.0) | 50% | Docs Audited | [PNG](vendors/iterable/card.png) |
+| 9 | **[Iterable](vendors/iterable/scorecard.json)** | Full CEP | **38%** (4.5) | 45% | Docs Audited | [PNG](vendors/iterable/card.png) |
 | 10 | **[HubSpot](vendors/hubspot/scorecard.json)** | CRM & Marketing | **33%** (4.0) | 40% | Docs Audited | [PNG](vendors/hubspot/card.png) |
 | 11 | **[Hightouch](vendors/hightouch/scorecard.json)** | CDP / Reverse ETL | **29%** (3.5) | 25% | Docs Audited | [PNG](vendors/hightouch/card.png) |
 | 12 | **[Mailchimp](vendors/mailchimp/scorecard.json)** | Email-only | **4%** (0.5) | 5% | Docs Audited | [PNG](vendors/mailchimp/card.png) |

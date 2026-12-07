@@ -27,7 +27,7 @@
     "source_label": "Audited Dec 4, 2026 against Customer.io Journeys UI OpenAPI (1,177 ops) &amp; Pipelines CDP OpenAPI (94 ops)"
   },
   "summary": {
-    "takeaway": "Exposes 86.4% of the internal Journeys UI API (1,177 ops) plus Pipelines CDP (94 ops) behind 8 context-efficient OpenAPI tools, with verb-split read/write/delete, native <code>--dry-run</code>, 5-scope RBAC, and 30-second in-assistant agent signup.",
+    "takeaway": "Exposes 86.4% of the internal Journeys UI API (1,177 ops) plus Pipelines CDP (94 ops) behind 8 context-efficient OpenAPI tools, with verb-split read/write/delete, native <code>--dry-run</code>, 5-scope RBAC, and in-assistant agent signup (12/12 on our Dec 4 docs &amp; OpenAPI surface rubric, not yet live E2E verified).",
     "strengths": [
       "8 progressive OpenAPI tools unlock 1,271 live operations (99.4% of product permissions) without context bloat",
       "Native verb-split read/write/delete tools, --dry-run, 5 scopes, plus admin live-edit & PII toggles",
