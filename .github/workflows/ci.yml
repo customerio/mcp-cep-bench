@@ -24,6 +24,8 @@ jobs:
         run: node scripts/render-cards.mjs --badges-only
       - name: Build static site
         run: npm run build:site
+      - name: Run agent-readiness test suite
+        run: npm test
       - name: Upload site artifact
         uses: actions/upload-artifact@v4
         with:

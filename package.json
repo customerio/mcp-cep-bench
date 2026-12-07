@@ -15,6 +15,8 @@
     "grade": "node eval/grade.mjs",
     "render-cards": "node scripts/render-cards.mjs",
     "build:site": "node scripts/build-site.mjs",
+    "test": "node scripts/test-agent-readiness.mjs",
+    "test:live": "node scripts/test-agent-readiness.mjs --live",
     "build": "npm run validate && npm run render-cards && npm run build:site"
   },
   "engines": {

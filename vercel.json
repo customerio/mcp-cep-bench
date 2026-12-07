@@ -12,7 +12,7 @@
         { "key": "Content-Signal", "value": "ai-train=yes, search=yes, ai-input=yes" },
         {
           "key": "Link",
-          "value": "<https://engagementbench.com/.well-known/api-catalog>; rel=\"api-catalog\", <https://engagementbench.com/llms.txt>; rel=\"describedby\"; type=\"text/markdown\", <https://engagementbench.com/sitemap.xml>; rel=\"sitemap\""
+          "value": "<https://engagementbench.com/.well-known/api-catalog>; rel=\"api-catalog\", <https://engagementbench.com/.well-known/ai-catalog.json>; rel=\"ai-catalog\", <https://engagementbench.com/llms.txt>; rel=\"describedby\"; type=\"text/markdown\", <https://engagementbench.com/sitemap.xml>; rel=\"sitemap\""
         }
       ]
     },
@@ -41,6 +41,20 @@
       "source": "/.well-known/api-catalog",
       "headers": [
         { "key": "Content-Type", "value": "application/linkset+json; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/.well-known/ai-catalog.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/.well-known/mcp/server-card.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
         { "key": "Access-Control-Allow-Origin", "value": "*" }
       ]
     },
