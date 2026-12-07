@@ -4,23 +4,6 @@
   "outputDirectory": "site/dist",
   "cleanUrls": true,
   "trailingSlash": false,
-  "rewrites": [
-    {
-      "source": "/",
-      "has": [{ "type": "header", "key": "accept", "value": "(?i).*text/markdown.*" }],
-      "destination": "/index.md"
-    },
-    {
-      "source": "/methodology",
-      "has": [{ "type": "header", "key": "accept", "value": "(?i).*text/markdown.*" }],
-      "destination": "/methodology.md"
-    },
-    {
-      "source": "/vendors/:slug",
-      "has": [{ "type": "header", "key": "accept", "value": "(?i).*text/markdown.*" }],
-      "destination": "/vendors/:slug.md"
-    }
-  ],
   "headers": [
     {
       "source": "/(.*)",
