@@ -2215,7 +2215,7 @@ function main() {
     ) + '\n'
   );
 
-  // A2A / Agent Card discovery manifest
+  // A2A / Agent Card discovery manifest (v1.0 schema with supportedInterfaces)
   fs.writeFileSync(
     path.join(DIST, '.well-known', 'agent-card.json'),
     JSON.stringify(
@@ -2225,24 +2225,58 @@ function main() {
         url: SITE_URL,
         version: rubric.version,
         provider: { organization: 'Customer.io', url: 'https://customer.io' },
-        documentationUrl: `${SITE_URL}/llms.txt`,
+        documentationUrl: `${SITE_URL}/developers`,
+        defaultInputModes: ['application/json', 'text/plain'],
+        defaultOutputModes: ['application/json', 'text/markdown'],
+        supportedInterfaces: [
+          {
+            url: `${SITE_URL}/api/mcp`,
+            protocolBinding: 'HTTP+JSON',
+            protocolVersion: '1.0',
+          },
+        ],
         capabilities: {
-          markdownNegotiation: true,
-          openApi: `${SITE_URL}/openapi.json`,
-          agentSkills: `${SITE_URL}/.well-known/agent-skills/index.json`,
-          webMcp: true,
+          streaming: false,
+          pushNotifications: false,
+          stateTransitionHistory: false,
         },
         skills: [
           {
             id: 'query-benchmark',
             name: 'Query MCP Readiness Benchmark',
-            description: 'Read ranked MCP readiness scores and verifiable 12-workflow receipts via JSON API or Markdown.',
+            description: 'Read ranked MCP readiness scores and verifiable 12-workflow receipts via JSON API, Markdown, or Streamable HTTP MCP.',
+            tags: ['mcp', 'benchmark', 'cep', 'martech'],
+            examples: [
+              'Compare MCP readiness scores across Customer.io, Knock, Unitpost, and Loops',
+              'Get the 12-workflow audit receipts for Braze',
+            ],
           },
         ],
       },
       null,
       2
     ) + '\n'
+  );
+
+  // auth.md — Agent authentication guide (public read-only model)
+  fs.writeFileSync(
+    path.join(DIST, 'auth.md'),
+    `# Engagement Bench — Authentication Guide for Agents & API Clients
+
+> How agents authenticate against Engagement Bench (\`${SITE_URL}\`).
+
+## Public Read-Only Access (No Credentials Required)
+
+All benchmark data, discovery manifests, and MCP read tools are **open and MIT-licensed** — no API key, OAuth flow, or signup is required:
+
+- **REST JSON API:** \`GET ${SITE_URL}/api/leaderboard.json\`, \`GET ${SITE_URL}/api/rubric.json\`, \`GET ${SITE_URL}/api/vendors/{slug}.json\`
+- **Streamable HTTP MCP Server:** \`POST ${SITE_URL}/api/mcp\` (4 read-only tools: \`list_vendors\`, \`get_vendor_scorecard\`, \`compare_vendors\`, \`get_rubric\`)
+- **Markdown Negotiation:** Send \`Accept: text/markdown\` to \`/\`, \`/developers\`, \`/mcp\`, \`/methodology\`, or \`/vendors/{slug}\`
+
+## Write / Contribution Access
+
+Score corrections and new vendor evaluation requests are submitted publicly via GitHub Issues or Pull Requests at ${REPO_URL} using standard GitHub authentication.
+`
   );
 
   fs.writeFileSync(path.join(DIST, 'api', 'rubric.json'), JSON.stringify(rubric, null, 2) + '\n');
@@ -2297,6 +2331,7 @@ function main() {
     '/sitemap.xml',
     '/llms.txt',
     '/llms-full.txt',
+    '/auth.md',
     '/openapi.json',
     '/api/leaderboard.json',
     '/api/rubric.json',

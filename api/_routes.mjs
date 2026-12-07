@@ -19,6 +19,7 @@ export const VALID_STATIC_PATHS = [
   "/sitemap.xml",
   "/llms.txt",
   "/llms-full.txt",
+  "/auth.md",
   "/openapi.json",
   "/api/leaderboard.json",
   "/api/rubric.json",
