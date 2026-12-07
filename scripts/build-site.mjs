@@ -821,7 +821,7 @@ function buildIndex(vendors) {
         <span class="eyebrow-dot"></span>
         <span>December 2026 Docs &amp; OpenAPI Audit · Rubric v${rubric.version}</span>
       </div>
-      <h1>Which engagement platforms actually work for <em>AI agents?</em></h1>
+      <h1>Which engagement platforms actually work for <em style="white-space:nowrap;">AI agents?</em></h1>
       <p class="lead">
         An open, receipt-backed benchmark measuring how many of 12 core lifecycle marketing &amp; messaging workflows an AI agent can run through each vendor’s official MCP server.
       </p>
