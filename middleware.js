@@ -105,8 +105,8 @@ export default async function middleware(request) {
   const accept = (request.headers.get('accept') || '').toLowerCase();
   const method = request.method.toUpperCase();
 
-  // Pass /api/mcp straight to the serverless MCP function
-  if (pathname === '/api/mcp') {
+  // Pass /api/mcp and /.well-known/search straight to serverless functions
+  if (pathname === '/api/mcp' || pathname === '/api/search' || pathname === '/.well-known/search') {
     return;
   }
 

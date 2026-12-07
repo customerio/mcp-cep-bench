@@ -237,6 +237,24 @@ async function runLiveTests() {
     const data = await res.json();
     assert.equal(data.result?.tools?.length, 4);
   });
+
+  await test('Live GET /.well-known/search?q=knock returns Markdown search results with Accept-Query', async () => {
+    const res = await fetch(`${BASE}/.well-known/search?q=knock`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type') || '', /text\/markdown/i);
+    assert.ok(res.headers.get('accept-query'), 'Missing Accept-Query header');
+    const body = await res.text();
+    assert.match(body, /^# Search results for: "knock"/);
+    assert.ok(body.includes('Knock.app'));
+  });
+
+  await test('Live /auth.md returns Markdown with auth.md H1 heading', async () => {
+    const res = await fetch(`${BASE}/auth.md`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type') || '', /text\/markdown/i);
+    const body = await res.text();
+    assert.match(body, /^# .*auth\.md/i);
+  });
 }
 
 await runLocalTests();

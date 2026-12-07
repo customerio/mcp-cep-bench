@@ -726,6 +726,10 @@ function layout({ title, description, keywords, activeNav, canonicalPath, mdPath
   <link rel="describedby" type="text/markdown" href="${SITE_URL}/llms.txt" title="LLM site index" />
   <link rel="api-catalog" type="application/linkset+json" href="${SITE_URL}/.well-known/api-catalog" />
   <link rel="ai-catalog" type="application/json" href="${SITE_URL}/.well-known/ai-catalog.json" />
+  <meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown." />
+  <meta name="agent:endpoint" content="${SITE_URL}/.well-known/search?q={query}" />
+  <meta name="agent:method" content="GET" />
+  <meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
   <meta property="og:title" content="${escapeHtml(title)}" />
@@ -1707,6 +1711,16 @@ claude mcp add --transport http engagement-bench ${SITE_URL}/api/mcp
 `;
 }
 
+const MD_AGENT_FRONTMATTER = `---
+agent:
+  instructions: "Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown."
+  endpoint: "${SITE_URL}/.well-known/search?q={query}"
+  method: "GET"
+  documentation: "https://developers.cloudflare.com/ai-search/how-to/search-for-agents/"
+---
+
+`;
+
 function buildIndexMarkdown(vendors) {
   const rows = vendors
     .map(
@@ -1715,7 +1729,7 @@ function buildIndexMarkdown(vendors) {
     )
     .join('\n');
 
-  return `# Engagement Bench — MCP Readiness Benchmark (Rubric v${rubric.version})
+  return `${MD_AGENT_FRONTMATTER}# Engagement Bench — MCP Readiness Benchmark (Rubric v${rubric.version})
 
 > ${rubric.description} Scores reflect docs & OpenAPI surface audits unless explicitly badged \`live_verified\`. Maintained by Customer.io; open to vendor PRs at ${REPO_URL}.
 
@@ -2261,21 +2275,25 @@ function main() {
   // auth.md — Agent authentication guide (public read-only model)
   fs.writeFileSync(
     path.join(DIST, 'auth.md'),
-    `# Engagement Bench — Authentication Guide for Agents & API Clients
+    `# Engagement Bench auth.md
 
-> How agents authenticate against Engagement Bench (\`${SITE_URL}\`).
+> How AI agents and API clients authenticate with Engagement Bench (\`${SITE_URL}\`).
 
-## Public Read-Only Access (No Credentials Required)
+## Agent Audience
 
-All benchmark data, discovery manifests, and MCP read tools are **open and MIT-licensed** — no API key, OAuth flow, or signup is required:
+This guide is for autonomous AI agents, MCP clients, and developer integrations querying Engagement Bench (\`${SITE_URL}\`).
+
+## Supported Authentication Methods
+
+- **Anonymous / Public Read-Only (Default):** No API key, OAuth client, or registration is required to read benchmark rankings, vendor scorecards, verifiable receipts, OpenAPI specs, or MCP tools.
+- **GitHub Contribution Flow (Writes):** Submitting new vendor requests or score corrections uses GitHub Issues and Pull Requests at ${REPO_URL}.
+
+## Public Read-Only Endpoints (Zero Auth)
 
 - **REST JSON API:** \`GET ${SITE_URL}/api/leaderboard.json\`, \`GET ${SITE_URL}/api/rubric.json\`, \`GET ${SITE_URL}/api/vendors/{slug}.json\`
 - **Streamable HTTP MCP Server:** \`POST ${SITE_URL}/api/mcp\` (4 read-only tools: \`list_vendors\`, \`get_vendor_scorecard\`, \`compare_vendors\`, \`get_rubric\`)
+- **Search for Agents:** \`GET ${SITE_URL}/.well-known/search?q={query}\`
 - **Markdown Negotiation:** Send \`Accept: text/markdown\` to \`/\`, \`/developers\`, \`/mcp\`, \`/methodology\`, or \`/vendors/{slug}\`
-
-## Write / Contribution Access
-
-Score corrections and new vendor evaluation requests are submitted publicly via GitHub Issues or Pull Requests at ${REPO_URL} using standard GitHub authentication.
 `
   );
 
