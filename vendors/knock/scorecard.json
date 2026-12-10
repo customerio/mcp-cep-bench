@@ -2,7 +2,7 @@
   "slug": "knock",
   "name": "Knock.app",
   "website": "https://knock.app",
-  "category": "Notification Infra",
+  "category": "Full CEP",
   "rubric_version": "1.0.0",
   "audited_at": "2026-12-04",
   "verification_tier": "openapi_verified",

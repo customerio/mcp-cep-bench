@@ -14,7 +14,7 @@ An open, receipt-backed benchmark measuring how many of **12 core lifecycle mark
 | Rank | Platform | Category | Full CEP (12) | Msg Core (10) | Verification | Card |
 |---:|---|---|---:|---:|---|---|
 | 1 | **[Customer.io](vendors/customerio/scorecard.json)** | Full CEP | **100%** (12.0) | 100% | OpenAPI Verified | [PNG](vendors/customerio/card.png) |
-| 2 | **[Knock.app](vendors/knock/scorecard.json)** | Notification Infra | **83%** (10.0) | 85% | OpenAPI Verified | [PNG](vendors/knock/card.png) |
+| 2 | **[Knock.app](vendors/knock/scorecard.json)** | Full CEP | **83%** (10.0) | 85% | OpenAPI Verified | [PNG](vendors/knock/card.png) |
 | 3 | **[Unitpost.com](vendors/unitpost/scorecard.json)** | Email + SMS | **83%** (10.0) | 90% | OpenAPI Verified | [PNG](vendors/unitpost/card.png) |
 | 4 | **[Salesforce Marketing Cloud](vendors/salesforce-mc/scorecard.json)** | Full CEP | **79%** (9.5) | 90% | Docs Audited | [PNG](vendors/salesforce-mc/card.png) |
 | 5 | **[ActiveCampaign](vendors/activecampaign/scorecard.json)** | Marketing Automation | **63%** (7.5) | 75% | Docs Audited | [PNG](vendors/activecampaign/card.png) |
